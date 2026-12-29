@@ -8,8 +8,12 @@ import {
   Moon,
   Cpu,
   Sparkle,
+  CloudCheck,
+  CloudArrowDown,
+  CloudSlash,
 } from '@phosphor-icons/react';
 import type { CompilerInfo, PublicConfig } from '../types';
+import type { UpdateStatus } from '../updateTypes';
 
 export type NavTab = 'library' | 'restore' | 'mistakes';
 
@@ -20,6 +24,8 @@ interface TopNavProps {
   dark: boolean;
   config: PublicConfig | null;
   compiler: CompilerInfo | null;
+  updateStatus: UpdateStatus | null;
+  onOpenUpdate: () => void;
   onNavigate: (tab: NavTab) => void;
   onToggleTheme: () => void;
   onOpenSettings: () => void;
@@ -32,6 +38,8 @@ export const TopNav: React.FC<TopNavProps> = ({
   dark,
   config,
   compiler,
+  updateStatus,
+  onOpenUpdate,
   onNavigate,
   onToggleTheme,
   onOpenSettings,
@@ -115,6 +123,36 @@ export const TopNav: React.FC<TopNavProps> = ({
               {!compiler ? '检测 C 编译器...' : compiler.available ? 'C 编译器就绪' : '无 C 编译器'}
             </span>
           </div>
+
+          <button
+            type="button"
+            onClick={onOpenUpdate}
+            className={`hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border cursor-pointer transition-colors ${
+              updateStatus?.ok && updateStatus.hasUpdate
+                ? 'border-[var(--primary)]/40 bg-[var(--primary-soft)] text-[var(--primary)]'
+                : updateStatus && !updateStatus.ok
+                  ? 'border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--fg-subtle)]'
+                  : 'border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--fg-muted)]'
+            }`}
+            title="查看程序版本与 GitHub 更新同步状态"
+          >
+            {updateStatus?.ok && updateStatus.hasUpdate ? (
+              <CloudArrowDown size={13} weight="fill" aria-hidden="true" />
+            ) : updateStatus && !updateStatus.ok ? (
+              <CloudSlash size={13} aria-hidden="true" />
+            ) : (
+              <CloudCheck size={13} aria-hidden="true" />
+            )}
+            <span className="font-mono">
+              {!updateStatus
+                ? '检查更新...'
+                : updateStatus.ok && updateStatus.hasUpdate
+                  ? `新版本 v${updateStatus.latestVersion}`
+                  : updateStatus.ok
+                    ? `v${updateStatus.currentVersion} 已最新`
+                    : `v${updateStatus.currentVersion} 检查失败`}
+            </span>
+          </button>
 
           <button
             type="button"

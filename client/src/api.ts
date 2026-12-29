@@ -10,6 +10,7 @@ import type {
   MistakeItem,
   PublicConfig,
 } from './types';
+import type { UpdateStatus } from './updateTypes';
 
 async function request<T>(url: string, options: RequestInit = {}): Promise<T> {
   const res = await fetch(url, {
@@ -43,6 +44,9 @@ export const api = {
         body: JSON.stringify(override),
       }
     ),
+
+  getUpdateStatus: (force = false) =>
+    request<UpdateStatus>(`/api/update/status${force ? '?force=1' : ''}`),
 
   listExams: () => request<{ exams: ExamSummaryItem[] }>('/api/exams'),
 
