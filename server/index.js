@@ -32,6 +32,7 @@ import {
   testAiConnection,
 } from './aiService.js';
 import { syncFromGitHub } from './githubSync.js';
+import { getUpdateStatus } from './updateCheck.js';
 
 ensureStorageDirs();
 
@@ -116,6 +117,22 @@ app.post('/api/assets/base64', (req, res) => {
     res.json({ url: `/assets/${filename}`, filename, size: buffer.length });
   } catch (err) {
     res.status(500).json({ error: err.message });
+  }
+});
+
+// ---------- Program update status ----------
+
+app.get('/api/update/status', async (req, res) => {
+  try {
+    const cfg = loadConfig();
+    const status = await getUpdateStatus({
+      repo: cfg.syncRepo || 'fox1477977-lab/examforge-studio',
+      branch: cfg.syncBranch || 'main',
+      force: req.query.force === '1',
+    });
+    res.json(status);
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
   }
 });
 
