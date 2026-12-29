@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { api } from './api';
 import { SettingsModal } from './components/SettingsModal';
 import { TopNav, type NavTab } from './components/TopNav';
+import { UpdateModal } from './components/UpdateModal';
 import { ExamRoomPage } from './pages/ExamRoomPage';
 import { LibraryPage } from './pages/LibraryPage';
 import { MistakesPage } from './pages/MistakesPage';
@@ -15,6 +16,7 @@ import type {
   MistakeItem,
   PublicConfig,
 } from './types';
+import type { UpdateStatus } from './updateTypes';
 
 type ActiveView =
   | { kind: 'tab'; tab: NavTab }
@@ -35,6 +37,24 @@ export function App() {
   const [compiler, setCompiler] = useState<CompilerInfo | null>(null);
   const [loading, setLoading] = useState(true);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [updateStatus, setUpdateStatus] = useState<UpdateStatus | null>(null);
+  const [updateOpen, setUpdateOpen] = useState(false);
+  const [updateChecking, setUpdateChecking] = useState(false);
+
+  const checkUpdate = useCallback(async (force = false) => {
+    setUpdateChecking(true);
+    try {
+      setUpdateStatus(await api.getUpdateStatus(force));
+    } catch (err) {
+      console.error('Failed to check update:', err);
+    } finally {
+      setUpdateChecking(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void checkUpdate();
+  }, [checkUpdate]);
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark);
@@ -92,6 +112,8 @@ export function App() {
         dark={dark}
         config={config}
         compiler={compiler}
+        updateStatus={updateStatus}
+        onOpenUpdate={() => setUpdateOpen(true)}
         onNavigate={(tab) => {
           setView({ kind: 'tab', tab });
           void refreshAll();
@@ -180,6 +202,14 @@ export function App() {
           />
         )}
       </main>
+
+      <UpdateModal
+        open={updateOpen}
+        status={updateStatus}
+        checking={updateChecking}
+        onRecheck={() => void checkUpdate(true)}
+        onClose={() => setUpdateOpen(false)}
+      />
 
       <SettingsModal
         open={settingsOpen}
