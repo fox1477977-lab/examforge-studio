@@ -1,0 +1,13 @@
+{
+  "name": "examforge-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Math & C Programming Interactive Exam Studio with Local C Compiler and DeepSeek AI Grading",
+  "scripts": {
+    "install:all": "npm --prefix server install && npm --prefix client install",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "build": "npm --prefix client run build",
+    "start": "node server/index.js"
+  }
+}

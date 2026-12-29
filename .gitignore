@@ -1,0 +1,26 @@
+# Dependencies & build outputs
+node_modules/
+server/node_modules/
+client/node_modules/
+client/dist/
+
+# Isolated local C compiler toolchain & caches (recreated by setup.bat / setup.sh)
+.c-toolchain/
+tools/
+data/.zig-cache/
+
+# Secrets & personal configuration (NEVER commit API keys!)
+.env
+.env.local
+data/config.json
+
+# Personal exam records & mistake notebook
+data/attempts/*.json
+data/mistakes.json
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
