@@ -33,6 +33,7 @@ import {
 } from './aiService.js';
 import { syncFromGitHub } from './githubSync.js';
 import { getUpdateStatus } from './updateCheck.js';
+import { getUpdateJob, startSelfUpdate } from './selfUpdate.js';
 
 ensureStorageDirs();
 
@@ -120,7 +121,7 @@ app.post('/api/assets/base64', (req, res) => {
   }
 });
 
-// ---------- Program update status ----------
+// ---------- Program update status & one-click self-update ----------
 
 app.get('/api/update/status', async (req, res) => {
   try {
@@ -134,6 +135,58 @@ app.get('/api/update/status', async (req, res) => {
   } catch (err) {
     res.status(500).json({ ok: false, error: err.message });
   }
+});
+
+app.get('/api/update/job', (_req, res) => {
+  res.json({ ok: true, job: getUpdateJob() });
+});
+
+app.post('/api/update/apply', (req, res) => {
+  try {
+    const cfg = loadConfig();
+    const repo = req.body?.repo || cfg.syncRepo || 'fox1477977-lab/examforge-studio';
+    const branch = req.body?.branch || cfg.syncBranch || 'main';
+    const result = startSelfUpdate({ repo, branch });
+    res.json({ ok: true, ...result });
+  } catch (err) {
+    res.status(400).json({ ok: false, error: err.message });
+  }
+});
+
+app.post('/api/update/restart', (_req, res) => {
+  res.json({ ok: true, restarting: true });
+  setTimeout(() => {
+    try {
+      server.close();
+      if (typeof server.closeAllConnections === 'function') {
+        server.closeAllConnections();
+      }
+    } catch {
+      // ignore close errors
+    }
+    if (process.env.EXAMFORGE_MANAGED_RESTART === '1') {
+      setTimeout(() => process.exit(42), 120);
+      return;
+    }
+    const entry = path.join(ROOT_DIR, 'server', 'index.js');
+    try {
+      const child = spawn(process.execPath, [entry], {
+        cwd: ROOT_DIR,
+        detached: true,
+        stdio: 'ignore',
+        windowsHide: true,
+        env: {
+          ...process.env,
+          OPEN_BROWSER: '0',
+          EXAMFORGE_RESTARTING: '1',
+        },
+      });
+      child.unref();
+    } catch (err) {
+      console.error('[ExamForge Studio] Failed to respawn server:', err);
+    }
+    setTimeout(() => process.exit(0), 120);
+  }, 150);
 });
 
 // ---------- Exams ----------
@@ -887,6 +940,9 @@ function openInBrowser(url) {
   }
 }
 
+let listenRetries = 0;
+const MAX_RESTART_LISTEN_RETRIES = 25;
+
 const server = app.listen(PORT, () => {
   const compiler = detectCompiler();
   const url = `http://localhost:${PORT}`;
@@ -900,6 +956,11 @@ const server = app.listen(PORT, () => {
 
 server.on('error', (err) => {
   if (err && err.code === 'EADDRINUSE') {
+    if (process.env.EXAMFORGE_RESTARTING === '1' && listenRetries < MAX_RESTART_LISTEN_RETRIES) {
+      listenRetries += 1;
+      setTimeout(() => server.listen(PORT), 250);
+      return;
+    }
     const url = `http://localhost:${PORT}`;
     console.log(`[ExamForge Studio] Port ${PORT} is already active, opening ${url} ...`);
     if (process.env.OPEN_BROWSER === '1') {
