@@ -207,6 +207,7 @@ export function App() {
         open={updateOpen}
         status={updateStatus}
         checking={updateChecking}
+        inExam={view.kind === 'exam'}
         onRecheck={() => void checkUpdate(true)}
         onClose={() => setUpdateOpen(false)}
       />

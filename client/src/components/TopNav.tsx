@@ -105,7 +105,7 @@ export const TopNav: React.FC<TopNavProps> = ({
         {/* Status Pills & Controls */}
         <div className="flex items-center gap-2">
           <div
-            className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono border border-[var(--border)] bg-[var(--surface-subtle)]"
+            className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono border border-[var(--border)] bg-[var(--surface-subtle)] whitespace-nowrap shrink-0"
             title={compiler?.version || '本地 C 语言编译器状态'}
           >
             <Cpu
@@ -127,7 +127,7 @@ export const TopNav: React.FC<TopNavProps> = ({
           <button
             type="button"
             onClick={onOpenUpdate}
-            className={`hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border cursor-pointer transition-colors ${
+            className={`hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
               updateStatus?.ok && updateStatus.hasUpdate
                 ? 'border-[var(--primary)]/40 bg-[var(--primary-soft)] text-[var(--primary)]'
                 : updateStatus && !updateStatus.ok
@@ -157,7 +157,7 @@ export const TopNav: React.FC<TopNavProps> = ({
           <button
             type="button"
             onClick={onOpenSettings}
-            className={`hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border cursor-pointer transition-colors ${
+            className={`hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
               config?.hasApiKey
                 ? 'border-[var(--accent-run)]/30 bg-[var(--accent-run-soft)] text-[var(--accent-run)]'
                 : 'border-[var(--warning)]/40 bg-[var(--warning-soft)] text-[var(--warning)]'

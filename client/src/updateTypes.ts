@@ -17,3 +17,25 @@ export interface UpdateStatus {
   checkedAt: string;
   error: string;
 }
+
+export interface UpdateJob {
+  id: string;
+  status: 'idle' | 'running' | 'success' | 'error';
+  mode: 'git' | 'zip';
+  repo: string;
+  branch: string;
+  step: string;
+  progress: number;
+  logs: string[];
+  startedAt: string;
+  finishedAt: string | null;
+  fromVersion: string;
+  toVersion: string;
+  fromCommit: string;
+  toCommit: string;
+  updatedFilesCount: number;
+  needsRestart: boolean;
+  rebuiltClient: boolean;
+  installedDeps: boolean;
+  error: string;
+}

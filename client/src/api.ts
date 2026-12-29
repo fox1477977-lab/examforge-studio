@@ -10,7 +10,7 @@ import type {
   MistakeItem,
   PublicConfig,
 } from './types';
-import type { UpdateStatus } from './updateTypes';
+import type { UpdateJob, UpdateStatus } from './updateTypes';
 
 async function request<T>(url: string, options: RequestInit = {}): Promise<T> {
   const res = await fetch(url, {
@@ -47,6 +47,21 @@ export const api = {
 
   getUpdateStatus: (force = false) =>
     request<UpdateStatus>(`/api/update/status${force ? '?force=1' : ''}`),
+
+  getUpdateJob: () => request<{ ok: boolean; job: UpdateJob | null }>('/api/update/job'),
+
+  applyUpdate: (payload: { repo?: string; branch?: string } = {}) =>
+    request<{ ok: boolean; alreadyRunning: boolean; job: UpdateJob }>('/api/update/apply', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  restartServer: () =>
+    request<{ ok: boolean; restarting: boolean }>('/api/update/restart', {
+      method: 'POST',
+    }),
+
+  checkHealth: () => request<{ ok: boolean }>('/api/health'),
 
   listExams: () => request<{ exams: ExamSummaryItem[] }>('/api/exams'),
 
