@@ -45,10 +45,13 @@ chmod +x setup.sh
 
 ### 如何跟上作者的更新？
 
-- 网页顶部的 **版本徽标**（如 `v1.1.0 已最新` / `新版本 v1.2.0`）会自动对比本地 `version.json` 与 GitHub 最新版本，点开可查看更新日志和更新步骤，也可手动「重新检查」。
-- **题库**更新：试卷库页面点击「一键同步最新题库」即可。
-- **程序**更新：`git pull` 后双击 `setup.bat`；ZIP 用户重新下载，并保留 `data/config.json`、`data/attempts/`、`data/mistakes.json`。
-- 维护者发布新版本时，请同步修改根目录 `version.json` 的 `version` / `build` / `changelog` 再推送。
+- 网页顶部的 **版本徽标**（如 `v1.2.0 已最新` / `新版本 v1.3.0`）会自动对比本地 `version.json` 与 GitHub 最新版本，点开可查看更新日志并点击 **「一键更新」**。
+- **一键程序更新**（Git 克隆与 ZIP 下载均支持）：
+  - Git 克隆用户自动检测干净工作区后执行快进拉取（`ff-only`）；
+  - ZIP 用户免 Git 通过 GitHub 源码压缩包（含 jsDelivr 镜像容灾）增量同步代码；
+  - 更新过程自动跳过并保护 `data/config.json`、`data/attempts/`、`data/mistakes.json` 与 `.env`，按需自动运行 `npm install` 与前端构建，后端有改动时可在弹窗一键重启服务并刷新页面。
+- **仅更新题库**：试卷库页面点击「一键同步最新题库」即可。
+- **维护者发版提示**：每次发布新版本时，请同步修改根目录 `version.json` 的 `version` / `build` / `changelog` 再推送。
 
 ---
 

@@ -8,6 +8,10 @@ const CACHE_TTL_MS = 5 * 60 * 1000;
 const REMOTE_TIMEOUT_MS = 10000;
 let cache = null; // { key, at, value }
 
+export function invalidateUpdateCache() {
+  cache = null;
+}
+
 async function fetchWithTimeout(url, options = {}, timeoutMs = REMOTE_TIMEOUT_MS) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);

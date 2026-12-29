@@ -42,4 +42,18 @@ mkdir -p data/exams data/attempts data/assets
 echo ""
 echo "启动中：http://localhost:3456"
 echo "首次使用请点击网页右上角「配置 DeepSeek API」填入自己的 Key。"
-node server/index.js
+export EXAMFORGE_MANAGED_RESTART=1
+while true; do
+  set +e
+  node server/index.js
+  EXIT_CODE=$?
+  set -e
+  if [ "$EXIT_CODE" -eq 42 ]; then
+    echo ""
+    echo "[INFO] 更新已应用，正在重启 ExamForge Studio 服务..."
+    export OPEN_BROWSER=0
+    sleep 1
+    continue
+  fi
+  exit "$EXIT_CODE"
+done

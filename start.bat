@@ -67,11 +67,20 @@ if not exist "%~dp0data\assets" mkdir "%~dp0data\assets"
 if not exist "%~dp0data\mistakes.json" echo []> "%~dp0data\mistakes.json"
 
 if "%OPEN_BROWSER%"=="" set "OPEN_BROWSER=1"
+set "EXAMFORGE_MANAGED_RESTART=1"
 echo [INFO] Starting server... Browser will open automatically once ready.
 echo [INFO] URL: http://localhost:3456
 echo [INFO] Keep this window open while using ExamForge Studio.
 echo.
+:run_server
 "%NODE_BIN%" "%~dp0server\index.js"
+if "%ERRORLEVEL%"=="42" (
+    echo.
+    echo [INFO] Update applied. Reloading ExamForge Studio server...
+    timeout /t 1 /nobreak >nul
+    set "OPEN_BROWSER=0"
+    goto :run_server
+)
 if errorlevel 1 (
     echo.
     echo [ERROR] ExamForge Studio exited with an error. See log above.
