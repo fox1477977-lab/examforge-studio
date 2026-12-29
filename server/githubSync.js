@@ -209,6 +209,7 @@ export async function syncFromGitHub({
         addedExams.push({ id: normalized.id, title: normalized.title, filename: file.name });
       } else {
         const prevBuf = fs.readFileSync(targetPath);
+        // Compare normalized JSON content to avoid spurious whitespace diffs
         let same = sha256(prevBuf) === sha256(nextBuf);
         if (!same) {
           try {

@@ -567,6 +567,7 @@ app.post('/api/attempts/:attemptId/submit', async (req, res) => {
         if (local.matched || local.empty || !hasAi) {
           gradeResult = local;
         } else {
+          // Use DeepSeek to check mathematical equivalence for fill-in-the-blank (e.g. \frac{1}{2} vs 0.5)
           try {
             gradeResult = await gradeQuestionWithDeepSeek({ question: q, userAnswer });
           } catch (err) {
@@ -575,6 +576,7 @@ app.post('/api/attempts/:attemptId/submit', async (req, res) => {
           }
         }
       } else {
+        // math_subjective
         const trimmed = String(userAnswer || '').trim();
         if (!trimmed) {
           gradeResult = gradeOfflineFallback(q, '', null);
@@ -616,6 +618,7 @@ app.post('/api/attempts/:attemptId/submit', async (req, res) => {
       }
     }
 
+    // Auto-sync missed questions to Mistakes Notebook
     const addedMistakeIds = [];
     for (const g of gradedQuestions) {
       if (g.earnedPoints < g.maxPoints) {

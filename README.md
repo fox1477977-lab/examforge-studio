@@ -37,11 +37,11 @@ chmod +x setup.sh
 ./setup.sh
 ```
 
-### 配置你自己的 DeepSeek API Key
-1. 打开网页 `http://localhost:3456`，点击右上角 **「配置 DeepSeek API」**（齿轮图标）。
-2. 填入你的 DeepSeek API Key（`sk-...`），点击 **「测试 DeepSeek 连通性」** → **「保存配置」**。
+### 配置你自己的 AI 阅卷 API Key（OpenAI 兼容）
+1. 打开网页 `http://localhost:3456`，点击右上角 **「配置 AI 接口」**（齿轮图标）。
+2. 可点击 **「阿里云百炼 / DeepSeek 官方 / 本地 Ollama」** 一键填入接口预设，填入你的 API Key（如 `sk-...`）与模型名后，点击 **「测试 API 连通性」** → **「保存配置」**。
 3. 密钥仅保存在你本机的 `data/config.json`（已被 `.gitignore` 忽略，绝不会上传到 GitHub）。
-4. 未填 Key 也可直接体验完整考场、客观题自动判分与 C99 本地编译评测；后续填入 Key 后可在成绩单页点击 **「DeepSeek 重新批改」**。
+4. 未填 Key 也可直接体验完整考场、客观题自动判分与 C99 本地编译评测；后续填入 Key 后可在成绩单页点击 **「AI 重新批改」**。
 
 ---
 
@@ -55,7 +55,7 @@ examforge-studio/
 ├── server/                 # Express 后端 + 本地 C99 编译器沙箱 + DeepSeek 阅卷引擎
 ├── client/                 # React + TypeScript + Tailwind + KaTeX + CodeMirror 6 前端
 └── data/
-    ├── exams/              # 试卷库 JSON（内置数学与 C 语言示例卷，可直接放入新卷）
+    ├── exams/              # 试卷库 JSON（支持网页「一键同步最新题库」拉取或放入新卷）
     ├── assets/             # 题目配图资源
     ├── attempts/           # 个人作答记录（已 gitignore）
     ├── mistakes.json       # 个人错题本（已 gitignore）

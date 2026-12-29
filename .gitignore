@@ -3,6 +3,7 @@ node_modules/
 server/node_modules/
 client/node_modules/
 client/dist/
+package-lock.json
 
 # Isolated local C compiler toolchain & caches (recreated by setup.bat / setup.sh)
 .c-toolchain/
