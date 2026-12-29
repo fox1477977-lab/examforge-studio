@@ -43,6 +43,13 @@ chmod +x setup.sh
 3. 密钥仅保存在你本机的 `data/config.json`（已被 `.gitignore` 忽略，绝不会上传到 GitHub）。
 4. 未填 Key 也可直接体验完整考场、客观题自动判分与 C99 本地编译评测；后续填入 Key 后可在成绩单页点击 **「AI 重新批改」**。
 
+### 如何跟上作者的更新？
+
+- 网页顶部的 **版本徽标**（如 `v1.1.0 已最新` / `新版本 v1.2.0`）会自动对比本地 `version.json` 与 GitHub 最新版本，点开可查看更新日志和更新步骤，也可手动「重新检查」。
+- **题库**更新：试卷库页面点击「一键同步最新题库」即可。
+- **程序**更新：`git pull` 后双击 `setup.bat`；ZIP 用户重新下载，并保留 `data/config.json`、`data/attempts/`、`data/mistakes.json`。
+- 维护者发布新版本时，请同步修改根目录 `version.json` 的 `version` / `build` / `changelog` 再推送。
+
 ---
 
 ## 项目结构
