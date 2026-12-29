@@ -5,6 +5,7 @@ import type {
   CRunResult,
   Exam,
   ExamSummaryItem,
+  GitHubSyncResult,
   GradedQuestion,
   MistakeItem,
   PublicConfig,
@@ -44,6 +45,12 @@ export const api = {
     ),
 
   listExams: () => request<{ exams: ExamSummaryItem[] }>('/api/exams'),
+
+  syncExamsFromGitHub: (payload: { repo?: string; branch?: string } = {}) =>
+    request<GitHubSyncResult>('/api/exams/sync-github', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
 
   getExam: (id: string, mode: 'take' | 'full' = 'take') =>
     request<{ exam: Exam }>(`/api/exams/${encodeURIComponent(id)}?mode=${mode}`),

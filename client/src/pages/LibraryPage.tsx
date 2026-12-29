@@ -13,15 +13,20 @@ import {
   ChartBar,
   MagnifyingGlass,
   ArrowRight,
+  CloudArrowDown,
+  SpinnerGap,
+  CheckCircle,
+  X,
 } from '@phosphor-icons/react';
 import { api } from '../api';
-import type { Attempt, ExamSummaryItem } from '../types';
+import type { Attempt, ExamSummaryItem, GitHubSyncResult } from '../types';
 
 interface LibraryPageProps {
   exams: ExamSummaryItem[];
   attempts: Attempt[];
   mistakeCount: number;
   loading: boolean;
+  syncRepo?: string;
   onStartExam: (examId: string) => void;
   onOpenAttempt: (attemptId: string) => void;
   onGoRestore: () => void;
@@ -33,6 +38,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
   attempts,
   mistakeCount,
   loading,
+  syncRepo,
   onStartExam,
   onOpenAttempt,
   onGoRestore,
@@ -41,6 +47,9 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
   const [filter, setFilter] = useState<'all' | 'math' | 'c' | 'variant'>('all');
   const [query, setQuery] = useState('');
   const [importError, setImportError] = useState('');
+  const [syncing, setSyncing] = useState(false);
+  const [syncResult, setSyncResult] = useState<GitHubSyncResult | null>(null);
+  const [syncError, setSyncError] = useState('');
   const fileRef = useRef<HTMLInputElement | null>(null);
 
   const filtered = useMemo(() => {
@@ -87,6 +96,21 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
     onRefresh();
   };
 
+  const handleSyncGitHub = async () => {
+    setSyncing(true);
+    setSyncError('');
+    setSyncResult(null);
+    try {
+      const res = await api.syncExamsFromGitHub();
+      setSyncResult(res);
+      onRefresh();
+    } catch (err) {
+      setSyncError(err instanceof Error ? err.message : '从 GitHub 同步题库失败');
+    } finally {
+      setSyncing(false);
+    }
+  };
+
   const subjectBadge = (subject: ExamSummaryItem['subject']) => {
     if (subject === 'c') {
       return (
@@ -119,7 +143,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
             数学 &amp; C 语言原题交互考场
           </h1>
           <p className="text-sm text-[var(--fg-muted)] m-0 max-w-2xl">
-            原题精准还原 · 内置真实 C11 本地编译评测 · 考前隐藏答案防剧透 · 交卷由 DeepSeek 严格按采分点 Rubric 批改并一键生成错题变式卷。
+            原题精准还原 · 内置真实 C99 本地编译评测 · 考前隐藏答案防剧透 · 交卷由 DeepSeek 严格按采分点 Rubric 批改并一键生成错题变式卷。
           </p>
         </div>
 
@@ -131,6 +155,20 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
             onChange={handleImportJson}
             className="hidden"
           />
+          <button
+            type="button"
+            onClick={handleSyncGitHub}
+            disabled={syncing}
+            title={`从 ${syncRepo || 'fox1477977-lab/examforge-studio'} 拉取最新试卷与配图（不影响你的 API Key 与错题本）`}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold border border-[var(--accent-run)]/40 bg-[var(--accent-run-soft)] text-[var(--accent-run)] hover:opacity-90 cursor-pointer disabled:opacity-50 transition-colors"
+          >
+            {syncing ? (
+              <SpinnerGap size={16} className="animate-spin" aria-hidden="true" />
+            ) : (
+              <CloudArrowDown size={16} weight="bold" aria-hidden="true" />
+            )}
+            {syncing ? '正在同步题库...' : '一键同步最新题库'}
+          </button>
           <button
             type="button"
             onClick={() => fileRef.current?.click()}
@@ -153,6 +191,61 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
       {importError && (
         <div className="p-3.5 rounded-xl bg-[var(--danger-soft)] border border-[var(--danger)]/30 text-sm text-[var(--danger)]">
           {importError}
+        </div>
+      )}
+
+      {syncError && (
+        <div className="p-3.5 rounded-xl bg-[var(--danger-soft)] border border-[var(--danger)]/30 text-xs sm:text-sm text-[var(--danger)] flex items-start justify-between gap-3">
+          <span>同步失败：{syncError}</span>
+          <button
+            type="button"
+            onClick={() => setSyncError('')}
+            aria-label="关闭错误提示"
+            className="p-0.5 cursor-pointer shrink-0"
+          >
+            <X size={15} />
+          </button>
+        </div>
+      )}
+
+      {syncResult && (
+        <div className="p-4 rounded-xl bg-[var(--accent-run-soft)] border border-[var(--accent-run)]/30 text-xs sm:text-sm flex items-start justify-between gap-3">
+          <div className="space-y-1">
+            <div className="flex items-center gap-1.5 font-semibold text-[var(--accent-run)]">
+              <CheckCircle size={16} weight="fill" aria-hidden="true" />
+              <span>
+                {syncResult.addedExams.length > 0 ||
+                syncResult.updatedExams.length > 0 ||
+                syncResult.addedAssets.length > 0 ||
+                syncResult.updatedAssets.length > 0
+                  ? `题库同步完成：新增 ${syncResult.addedExams.length} 套试卷、更新 ${syncResult.updatedExams.length} 套、同步配图 ${syncResult.addedAssets.length + syncResult.updatedAssets.length} 张`
+                  : `当前题库已是最新（共核对远端 ${syncResult.remoteExamCount} 套试卷）`}
+              </span>
+            </div>
+            <div className="text-xs text-[var(--fg-muted)]">
+              来源：<span className="font-mono">{syncResult.repo}@{syncResult.branch}</span>（
+              {syncResult.source === 'jsdelivr-cdn' ? '备用镜像加速' : 'GitHub 官方源'}
+              ）· 已完整保留你的 API Key、作答记录与错题本。
+            </div>
+            {syncResult.addedExams.length > 0 && (
+              <div className="text-xs text-[var(--fg)] pt-0.5">
+                新增试卷：{syncResult.addedExams.map((e) => `《${e.title}》`).join('、')}
+              </div>
+            )}
+            {syncResult.updatedExams.length > 0 && (
+              <div className="text-xs text-[var(--fg)]">
+                更新试卷：{syncResult.updatedExams.map((e) => `《${e.title}》`).join('、')}
+              </div>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={() => setSyncResult(null)}
+            aria-label="关闭同步提示"
+            className="p-0.5 text-[var(--fg-muted)] hover:text-[var(--fg)] cursor-pointer shrink-0"
+          >
+            <X size={15} />
+          </button>
         </div>
       )}
 

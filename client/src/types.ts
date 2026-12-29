@@ -110,6 +110,26 @@ export interface PublicConfig {
   visionApiKeyMasked: string;
   cTimeoutMs: number;
   cStd: string;
+  syncRepo: string;
+  syncBranch: string;
+}
+
+export interface GitHubSyncResult {
+  ok: boolean;
+  repo: string;
+  branch: string;
+  source: string;
+  remoteExamCount: number;
+  remoteAssetCount: number;
+  addedExams: { id: string; title: string; filename: string }[];
+  updatedExams: { id: string; title: string; filename: string }[];
+  unchangedExams: number;
+  skippedExams: { filename: string; reason: string }[];
+  addedAssets: string[];
+  updatedAssets: string[];
+  unchangedAssets: number;
+  syncedAt: string;
+  exams: ExamSummaryItem[];
 }
 
 export interface CRunResult {

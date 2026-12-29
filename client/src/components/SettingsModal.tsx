@@ -10,6 +10,7 @@ import {
   Eye,
   EyeSlash,
   Image as ImageIcon,
+  CloudArrowDown,
 } from '@phosphor-icons/react';
 import { api } from '../api';
 import type { CompilerInfo, PublicConfig } from '../types';
@@ -38,6 +39,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [temperature, setTemperature] = useState(0.2);
   const [cTimeoutMs, setCTimeoutMs] = useState(3000);
   const [cStd, setCStd] = useState('c99');
+  const [syncRepo, setSyncRepo] = useState('fox1477977-lab/examforge-studio');
+  const [syncBranch, setSyncBranch] = useState('main');
 
   // Optional vision endpoint
   const [showVision, setShowVision] = useState(false);
@@ -60,6 +63,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       setTemperature(config.temperature ?? 0.2);
       setCTimeoutMs(config.cTimeoutMs || 3000);
       setCStd(config.cStd || 'c99');
+      setSyncRepo(config.syncRepo || 'fox1477977-lab/examforge-studio');
+      setSyncBranch(config.syncBranch || 'main');
       setVisionApiKey(config.hasVisionApiKey ? config.visionApiKeyMasked : '');
       setVisionBaseUrl(config.visionBaseUrl || '');
       setVisionModel(config.visionModel || '');
@@ -83,6 +88,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         temperature: Number(temperature),
         cTimeoutMs: Number(cTimeoutMs),
         cStd,
+        syncRepo,
+        syncBranch,
         visionBaseUrl,
         visionModel,
       };
@@ -338,6 +345,45 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   value={cTimeoutMs}
                   onChange={(e) => setCTimeoutMs(Number(e.target.value))}
                   className="ef-input w-full rounded-lg px-3 py-1.5 text-sm font-mono"
+                />
+              </div>
+            </div>
+          </section>
+
+          <hr className="border-[var(--border)]" />
+
+          {/* GitHub Exam Bank Sync Source */}
+          <section className="space-y-2.5">
+            <div className="flex items-center gap-2">
+              <CloudArrowDown size={17} className="text-[var(--primary)]" aria-hidden="true" />
+              <h3 className="text-sm font-semibold m-0">GitHub 云端题库同步源</h3>
+            </div>
+            <p className="text-[11px] text-[var(--fg-muted)] m-0">
+              在试卷库点击「一键同步最新题库」时，将自动从该公开仓库拉取 <code className="font-mono">data/exams/</code> 与 <code className="font-mono">data/assets/</code>，无需安装 Git，也不会覆盖你的 API Key、作答记录与错题本。
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-[1fr_140px] gap-2.5">
+              <div>
+                <label className="block text-xs font-medium text-[var(--fg-muted)] mb-1">
+                  仓库地址（owner/repo 或完整 URL）
+                </label>
+                <input
+                  type="text"
+                  value={syncRepo}
+                  onChange={(e) => setSyncRepo(e.target.value)}
+                  placeholder="fox1477977-lab/examforge-studio"
+                  className="ef-input w-full rounded-lg px-3 py-1.5 text-xs font-mono"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-[var(--fg-muted)] mb-1">
+                  分支名
+                </label>
+                <input
+                  type="text"
+                  value={syncBranch}
+                  onChange={(e) => setSyncBranch(e.target.value)}
+                  placeholder="main"
+                  className="ef-input w-full rounded-lg px-3 py-1.5 text-xs font-mono"
                 />
               </div>
             </div>

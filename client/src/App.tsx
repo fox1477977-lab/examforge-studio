@@ -107,6 +107,7 @@ export function App() {
             attempts={attempts}
             mistakeCount={unmasteredMistakes}
             loading={loading}
+            syncRepo={config?.syncRepo}
             onStartExam={handleStartExam}
             onOpenAttempt={handleOpenAttempt}
             onGoRestore={() => setView({ kind: 'tab', tab: 'restore' })}
