@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { spawn } from 'node:child_process';
 import express from 'express';
 import cors from 'cors';
 import multer from 'multer';
@@ -839,8 +840,40 @@ if (fs.existsSync(CLIENT_DIST)) {
   });
 }
 
-app.listen(PORT, () => {
+function openInBrowser(url) {
+  try {
+    if (process.platform === 'win32') {
+      spawn('cmd', ['/c', 'start', '', url], { windowsHide: true, detached: true, stdio: 'ignore' }).unref();
+    } else if (process.platform === 'darwin') {
+      spawn('open', [url], { detached: true, stdio: 'ignore' }).unref();
+    } else {
+      spawn('xdg-open', [url], { detached: true, stdio: 'ignore' }).unref();
+    }
+  } catch {
+    // ignore browser launch failure
+  }
+}
+
+const server = app.listen(PORT, () => {
   const compiler = detectCompiler();
-  console.log(`[ExamForge Studio] Server running at http://localhost:${PORT}`);
+  const url = `http://localhost:${PORT}`;
+  console.log(`[ExamForge Studio] Server running at ${url}`);
   console.log(`[ExamForge Studio] C Compiler: ${compiler.name} (${compiler.version})`);
+  console.log(`[ExamForge Studio] Open in browser: ${url}`);
+  if (process.env.OPEN_BROWSER === '1') {
+    openInBrowser(url);
+  }
+});
+
+server.on('error', (err) => {
+  if (err && err.code === 'EADDRINUSE') {
+    const url = `http://localhost:${PORT}`;
+    console.log(`[ExamForge Studio] Port ${PORT} is already active, opening ${url} ...`);
+    if (process.env.OPEN_BROWSER === '1') {
+      openInBrowser(url);
+    }
+    process.exit(0);
+  }
+  console.error('[ExamForge Studio] Server error:', err);
+  process.exit(1);
 });
