@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 225" width="460" height="225">
+  <rect width="460" height="225" rx="12" fill="#f8fafc"/>
+  <g font-family="IBM Plex Sans, Microsoft YaHei, sans-serif" font-size="13" fill="#0f172a">
+    <!-- Title 1 -->
+    <text x="24" y="30" font-weight="600">要在下面数组中插入 7</text>
+    <!-- Row 1: [1, 4, 8, 10, 25] -->
+    <g transform="translate(24, 40)">
+      <rect x="0" y="0" width="54" height="34" rx="6" fill="#e2e8f0" stroke="#94a3b8"/>
+      <rect x="60" y="0" width="54" height="34" rx="6" fill="#e2e8f0" stroke="#94a3b8"/>
+      <rect x="120" y="0" width="54" height="34" rx="6" fill="#e2e8f0" stroke="#94a3b8"/>
+      <rect x="180" y="0" width="54" height="34" rx="6" fill="#e2e8f0" stroke="#94a3b8"/>
+      <rect x="240" y="0" width="54" height="34" rx="6" fill="#e2e8f0" stroke="#94a3b8"/>
+      <g font-family="JetBrains Mono, monospace" font-weight="700" font-size="14" text-anchor="middle">
+        <text x="27" y="22">1</text>
+        <text x="87" y="22">4</text>
+        <text x="147" y="22">8</text>
+        <text x="207" y="22">10</text>
+        <text x="267" y="22">25</text>
+      </g>
+    </g>
+
+    <!-- Title 2 -->
+    <text x="24" y="102" font-weight="600" fill="#2563eb">步骤 1：比 7 大的数据后移</text>
+    <!-- Row 2: [1, 4, (empty), 8, 10, 25] -->
+    <g transform="translate(24, 112)">
+      <rect x="0" y="0" width="54" height="34" rx="6" fill="#e2e8f0" stroke="#94a3b8"/>
+      <rect x="60" y="0" width="54" height="34" rx="6" fill="#e2e8f0" stroke="#94a3b8"/>
+      <rect x="120" y="0" width="54" height="34" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-dasharray="4 3" stroke-width="1.5"/>
+      <rect x="180" y="0" width="54" height="34" rx="6" fill="#dbeafe" stroke="#3b82f6"/>
+      <rect x="240" y="0" width="54" height="34" rx="6" fill="#dbeafe" stroke="#3b82f6"/>
+      <rect x="300" y="0" width="54" height="34" rx="6" fill="#dbeafe" stroke="#3b82f6"/>
+      <g font-family="JetBrains Mono, monospace" font-weight="700" font-size="14" text-anchor="middle">
+        <text x="27" y="22">1</text>
+        <text x="87" y="22">4</text>
+        <text x="147" y="22" fill="#94a3b8">?</text>
+        <text x="207" y="22" fill="#1d4ed8">8</text>
+        <text x="267" y="22" fill="#1d4ed8">10</text>
+        <text x="327" y="22" fill="#1d4ed8">25</text>
+      </g>
+    </g>
+
+    <!-- Title 3 -->
+    <text x="24" y="172" font-weight="600" fill="#16a34a">步骤 2：插入 7</text>
+    <!-- Row 3: [1, 4, 7, 8, 10, 25] -->
+    <g transform="translate(24, 180)">
+      <rect x="0" y="0" width="54" height="34" rx="6" fill="#e2e8f0" stroke="#94a3b8"/>
+      <rect x="60" y="0" width="54" height="34" rx="6" fill="#e2e8f0" stroke="#94a3b8"/>
+      <rect x="120" y="0" width="54" height="34" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+      <rect x="180" y="0" width="54" height="34" rx="6" fill="#e2e8f0" stroke="#94a3b8"/>
+      <rect x="240" y="0" width="54" height="34" rx="6" fill="#e2e8f0" stroke="#94a3b8"/>
+      <rect x="300" y="0" width="54" height="34" rx="6" fill="#e2e8f0" stroke="#94a3b8"/>
+      <g font-family="JetBrains Mono, monospace" font-weight="700" font-size="14" text-anchor="middle">
+        <text x="27" y="22">1</text>
+        <text x="87" y="22">4</text>
+        <text x="147" y="22" fill="#15803d">7</text>
+        <text x="207" y="22">8</text>
+        <text x="267" y="22">10</text>
+        <text x="327" y="22">25</text>
+      </g>
+    </g>
+  </g>
+</svg>

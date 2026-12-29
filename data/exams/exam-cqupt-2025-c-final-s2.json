@@ -1,0 +1,750 @@
+{
+  "id": "exam-cqupt-2025-c-final-s2",
+  "title": "重庆邮电大学 2025-2026 学年第二学期《C语言》期末考试试卷",
+  "subtitle": "原题还原 · 共 4 大题 33 小题 · 满分 100 分（单选 20 + 程序阅读 40 + 程序设计 20 + 综合编程 20）",
+  "subject": "c",
+  "sourceType": "restored",
+  "sourceNote": "原题还原自 7 页期末真题卷，含第 33 题插入原理配图，全部程序答案与 3 道 C99 编程题测例均经本地 C99 编译器实测校验",
+  "durationMinutes": 120,
+  "totalPoints": 100,
+  "tags": [
+    "C99",
+    "指针数组",
+    "宏定义陷阱",
+    "作用域与static",
+    "矩阵转置",
+    "字符串与指针",
+    "选择排序",
+    "最大公约数",
+    "冒泡排序与有序插入"
+  ],
+  "createdAt": "2026-12-29T11:55:00.000Z",
+  "updatedAt": "2026-12-29T11:55:00.000Z",
+  "questions": [
+    {
+      "id": "s2-q1",
+      "number": 1,
+      "section": "一、单选题（共10小题，每小题2分，共20分）",
+      "type": "single_choice",
+      "subject": "c",
+      "points": 2,
+      "difficulty": "easy",
+      "tags": ["自增运算符"],
+      "stem": "执行以下代码后，变量 `a` 的值是？\n\n```c\nint a = 5, b = 4;\na = (++a) + (b++);\n```",
+      "images": [],
+      "options": [
+        { "key": "A", "text": "`16`" },
+        { "key": "B", "text": "`10`" },
+        { "key": "C", "text": "`18`" },
+        { "key": "D", "text": "`19`" }
+      ],
+      "answer": "B",
+      "rubric": [
+        { "id": "r1", "criterion": "区分前置 ++a（值为 6）与后置 b++（值为 4），相加得 10，选出 B", "points": 2 }
+      ],
+      "solution": "- `++a` 为前置自增，`a` 先加 1 变为 `6`，表达式值为 `6`；\n- `b++` 为后置自增，表达式值取原值 `4`（随后 `b` 变为 `5`）；\n- 因此 `a = 6 + 4 = 10`。\n\n故选 **B**。"
+    },
+    {
+      "id": "s2-q2",
+      "number": 2,
+      "section": "一、单选题（共10小题，每小题2分，共20分）",
+      "type": "single_choice",
+      "subject": "c",
+      "points": 2,
+      "difficulty": "easy",
+      "tags": ["指针数组", "数组指针"],
+      "stem": "关于以下指针声明，正确的是？\n\n```c\nint *p[5];\n```",
+      "images": [],
+      "options": [
+        { "key": "A", "text": "一个指向包含 5 个 `int` 元素的数组的指针" },
+        { "key": "B", "text": "一个包含 5 个 `int` 指针的数组" },
+        { "key": "C", "text": "一个指向 `int` 的指针" },
+        { "key": "D", "text": "声明有语法问题" }
+      ],
+      "answer": "B",
+      "rubric": [
+        { "id": "r1", "criterion": "区分指针数组 int *p[5] 与数组指针 int (*p)[5]，选出 B", "points": 2 }
+      ],
+      "solution": "下标运算符 `[]` 的优先级高于 `*`，因此 `p` 先与 `[5]` 结合成为长度为 5 的数组，每个元素类型是 `int *`，即**包含 5 个 `int` 指针的数组（指针数组）**。选项 A 对应的是 `int (*p)[5]`。故选 **B**。"
+    },
+    {
+      "id": "s2-q3",
+      "number": 3,
+      "section": "一、单选题（共10小题，每小题2分，共20分）",
+      "type": "single_choice",
+      "subject": "c",
+      "points": 2,
+      "difficulty": "easy",
+      "tags": ["while循环", "后置自增", "break"],
+      "stem": "执行以下代码后，输出结果是？\n\n```c\nint i = 0;\nwhile(i++ < 5) {\n    if(i == 3) break;\n    printf(\"%d \", i);\n}\n```",
+      "images": [],
+      "options": [
+        { "key": "A", "text": "`1 2`" },
+        { "key": "B", "text": "`1 2 3`" },
+        { "key": "C", "text": "`0 1 2`" },
+        { "key": "D", "text": "`1 2 3 4`" }
+      ],
+      "answer": "A",
+      "rubric": [
+        { "id": "r1", "criterion": "准确跟踪 while(i++ < 5) 进入循环体时 i 已自增且在 i==3 时 break，选出 A", "points": 2 }
+      ],
+      "solution": "- 第 1 轮：`0 < 5` 为真，`i` 自增为 `1`，输出 `1 `；\n- 第 2 轮：`1 < 5` 为真，`i` 自增为 `2`，输出 `2 `；\n- 第 3 轮：`2 < 5` 为真，`i` 自增为 `3`，满足 `if (i == 3) break;` 立即退出循环。\n\n输出为 `1 2 `，选 **A**。"
+    },
+    {
+      "id": "s2-q4",
+      "number": 4,
+      "section": "一、单选题（共10小题，每小题2分，共20分）",
+      "type": "single_choice",
+      "subject": "c",
+      "points": 2,
+      "difficulty": "medium",
+      "tags": ["宏定义", "运算符优先级"],
+      "stem": "关于宏定义 `#define SQUARE(x)  x*x`，执行 `SQUARE(3+1+2)` 的结果是？",
+      "images": [],
+      "options": [
+        { "key": "A", "text": "`36`" },
+        { "key": "B", "text": "`13`" },
+        { "key": "C", "text": "编译错误" },
+        { "key": "D", "text": "运行时错误" }
+      ],
+      "answer": "B",
+      "rubric": [
+        { "id": "r1", "criterion": "按宏文本原样替换展开为 3+1+2*3+1+2 = 13，选出 B", "points": 2 }
+      ],
+      "solution": "带参宏在预处理阶段仅做**纯文本替换**，不会自动加括号：`SQUARE(3+1+2)` 展开为：\n`3 + 1 + 2 * 3 + 1 + 2 = 3 + 1 + 6 + 1 + 2 = 13`。\n\n故选 **B**。（工程中应写成 `#define SQUARE(x) ((x)*(x))`。）"
+    },
+    {
+      "id": "s2-q5",
+      "number": 5,
+      "section": "一、单选题（共10小题，每小题2分，共20分）",
+      "type": "single_choice",
+      "subject": "c",
+      "points": 2,
+      "difficulty": "easy",
+      "tags": ["结构体"],
+      "stem": "以下关于结构体的描述，**错误**的是？",
+      "images": [],
+      "options": [
+        { "key": "A", "text": "结构体变量可以整体赋值" },
+        { "key": "B", "text": "结构体可以作为函数参数传递" },
+        { "key": "C", "text": "结构体成员可以是另一个结构体" },
+        { "key": "D", "text": "结构体定义时必须同时声明变量" }
+      ],
+      "answer": "D",
+      "rubric": [
+        { "id": "r1", "criterion": "识别结构体类型定义与变量声明可分离，选出 D", "points": 2 }
+      ],
+      "solution": "结构体类型定义（如 `struct Point { int x, y; };`）完全可以不声明变量，之后再按需定义变量。A、B、C 均正确，故选 **D**。"
+    },
+    {
+      "id": "s2-q6",
+      "number": 6,
+      "section": "一、单选题（共10小题，每小题2分，共20分）",
+      "type": "single_choice",
+      "subject": "c",
+      "points": 2,
+      "difficulty": "easy",
+      "tags": ["递归函数"],
+      "stem": "函数 `fun(6)` 的返回值是？\n\n```c\nint fun(int n) {\n    if(n == 2)  return 1;\n    return n * fun(n-2);\n}\n```",
+      "images": [],
+      "options": [
+        { "key": "A", "text": "`24`" },
+        { "key": "B", "text": "`16`" },
+        { "key": "C", "text": "`8`" },
+        { "key": "D", "text": "无限递归" }
+      ],
+      "answer": "A",
+      "rubric": [
+        { "id": "r1", "criterion": "展开递归 fun(6)=6*4*fun(2)=6*4*1=24，选出 A", "points": 2 }
+      ],
+      "solution": "`fun(6) = 6 * fun(4) = 6 * (4 * fun(2)) = 6 * 4 * 1 = 24`（注意 `n == 2` 时返回 `1` 而非 `2`）。故选 **A**。"
+    },
+    {
+      "id": "s2-q7",
+      "number": 7,
+      "section": "一、单选题（共10小题，每小题2分，共20分）",
+      "type": "single_choice",
+      "subject": "c",
+      "points": 2,
+      "difficulty": "easy",
+      "tags": ["字符串指针", "指针偏移"],
+      "stem": "以下代码的输出是？\n\n```c\nchar str[] = \"CQUPT\";\nchar *p = str;\nprintf(\"%s\", p+2);\n```",
+      "images": [],
+      "options": [
+        { "key": "A", "text": "`Q`" },
+        { "key": "B", "text": "`UPT`" },
+        { "key": "C", "text": "`U`" },
+        { "key": "D", "text": "`QUPT`" }
+      ],
+      "answer": "B",
+      "rubric": [
+        { "id": "r1", "criterion": "定位 p+2 指向 'U' 并以 %s 输出至字符串末尾得到 UPT，选出 B", "points": 2 }
+      ],
+      "solution": "`p` 指向 `str[0]` (`'C'`)，`p + 2` 指向 `str[2]` (`'U'`)，使用 `%s` 从 `'U'` 开始输出直到 `'\\0'`，结果为 **`UPT`**。故选 **B**。"
+    },
+    {
+      "id": "s2-q8",
+      "number": 8,
+      "section": "一、单选题（共10小题，每小题2分，共20分）",
+      "type": "single_choice",
+      "subject": "c",
+      "points": 2,
+      "difficulty": "easy",
+      "tags": ["一维数组初始化"],
+      "stem": "设有 5 个整型元素的一维数组 `a`，下面哪个初始化语法正确？",
+      "images": [],
+      "options": [
+        { "key": "A", "text": "`int a[5] = 0;`" },
+        { "key": "B", "text": "`int a[5] = {1,2,3,4,5,6};`" },
+        { "key": "C", "text": "`int a[5] = [1,2,3,4,5,6];`" },
+        { "key": "D", "text": "`int a[5] = {0};`" }
+      ],
+      "answer": "D",
+      "rubric": [
+        { "id": "r1", "criterion": "识别合法数组花括号初始化 int a[5] = {0};，选出 D", "points": 2 }
+      ],
+      "solution": "- **A 错误**：数组初始化必须使用花括号 `{}`；\n- **B 错误**：初始值个数（6 个）超过了数组长度（5）；\n- **C 错误**：不能用方括号 `[]` 且元素超长；\n- **D 正确**：首元素显式初始化为 `0`，其余 4 个元素自动补 `0`。\n\n故选 **D**。"
+    },
+    {
+      "id": "s2-q9",
+      "number": 9,
+      "section": "一、单选题（共10小题，每小题2分，共20分）",
+      "type": "single_choice",
+      "subject": "c",
+      "points": 2,
+      "difficulty": "easy",
+      "tags": ["块作用域", "变量遮蔽"],
+      "stem": "以下程序的输出结果是？\n\n```c\n#include <stdio.h>\nint a = 5;\nint main() {\n    int a = 10;\n    {\n        int a = 15;\n        printf(\"%d \", a);\n    }\n    printf(\"%4d\", a);\n    return 0;\n}\n```",
+      "images": [],
+      "options": [
+        { "key": "A", "text": "`15  10`" },
+        { "key": "B", "text": "`15   5`" },
+        { "key": "C", "text": "`10  10`" },
+        { "key": "D", "text": "`15  15`" }
+      ],
+      "answer": "A",
+      "rubric": [
+        { "id": "r1", "criterion": "按块作用域就近原则依次输出内层 15 与 main 局部 10，选出 A", "points": 2 }
+      ],
+      "solution": "内层 `{}` 中定义了局部 `a = 15`，第一个 `printf` 输出 `15 `；离开内层 `{}` 后该 `a` 销毁，恢复访问 `main` 中定义的局部 `a = 10`，第二个 `printf(\"%4d\", a)` 右对齐输出 `  10`。故选 **A**。"
+    },
+    {
+      "id": "s2-q10",
+      "number": 10,
+      "section": "一、单选题（共10小题，每小题2分，共20分）",
+      "type": "single_choice",
+      "subject": "c",
+      "points": 2,
+      "difficulty": "easy",
+      "tags": ["三目条件运算符"],
+      "stem": "以下程序的运行结果是？\n\n```c\n#include <stdio.h>\nint main() {\n    int a = 1, b = 2, c = 3;\n    printf(\"%d\", a>b?b:c);\n    return 0;\n}\n```",
+      "images": [],
+      "options": [
+        { "key": "A", "text": "`3`" },
+        { "key": "B", "text": "`4`" },
+        { "key": "C", "text": "`5`" },
+        { "key": "D", "text": "`6`" }
+      ],
+      "answer": "A",
+      "rubric": [
+        { "id": "r1", "criterion": "判断 1>2 为假取冒号后表达式 c=3，选出 A", "points": 2 }
+      ],
+      "solution": "条件表达式 `a > b ? b : c` 中 `1 > 2` 为假，取冒号后的值 `c = 3`。故选 **A**。"
+    },
+    {
+      "id": "s2-q11",
+      "number": 11,
+      "section": "二、程序阅读题（共20小题，每小题2分，共40分）",
+      "type": "fill_blank",
+      "subject": "c",
+      "points": 2,
+      "difficulty": "easy",
+      "tags": ["二维数组初始化"],
+      "stem": "### 程序（一）\n```c\n#include <stdio.h>\nint main()\n{\n    int a[][3] = {1, 2, 3, 4, 5, 6, 7, 8, 9};\n    int i, j, temp;\n    for (i = 0; i < 3; i++)\n    {   for (j = 0; j < i; j++)\n            {temp = a[i][j]; a[i][j] = a[j][i]; a[j][i] = temp;}\n    }\n    printf(\"%d %d %d\\n\", a[0][1], a[1][2], a[2][0]);\n    return 0;\n}\n```\n\n**11、请写出 `a` 数组的行大小。**",
+      "images": [],
+      "acceptableAnswers": ["3", "3行"],
+      "answer": "3",
+      "rubric": [
+        { "id": "r1", "criterion": "根据 9 个初始值与每行 3 列推出行大小为 3", "points": 2 }
+      ],
+      "solution": "二维数组省略第一维时，行数由初始值个数向上取整除以列数决定：`9 / 3 = 3`，故 `a` 数组的行大小为 **`3`**。"
+    },
+    {
+      "id": "s2-q12",
+      "number": 12,
+      "section": "二、程序阅读题（共20小题，每小题2分，共40分）",
+      "type": "fill_blank",
+      "subject": "c",
+      "points": 2,
+      "difficulty": "medium",
+      "tags": ["二维数组", "矩阵转置"],
+      "stem": "### 程序（一）\n```c\n#include <stdio.h>\nint main()\n{\n    int a[][3] = {1, 2, 3, 4, 5, 6, 7, 8, 9};\n    int i, j, temp;\n    for (i = 0; i < 3; i++)\n    {   for (j = 0; j < i; j++)\n            {temp = a[i][j]; a[i][j] = a[j][i]; a[j][i] = temp;}\n    }\n    printf(\"%d %d %d\\n\", a[0][1], a[1][2], a[2][0]);\n    return 0;\n}\n```\n\n**12、请写出程序的输出结果。**",
+      "images": [],
+      "acceptableAnswers": ["4 8 3"],
+      "answer": "4 8 3",
+      "rubric": [
+        { "id": "r1", "criterion": "识别下三角交换实现矩阵转置并写出输出 4 8 3", "points": 2 }
+      ],
+      "solution": "循环 `j < i` 交换主对角线两侧元素，将矩阵原位转置：\n- 原矩阵：`{{1,2,3}, {4,5,6}, {7,8,9}}`\n- 转置后：`{{1,4,7}, {2,5,8}, {3,6,9}}`\n\n故 `a[0][1] = 4`、`a[1][2] = 8`、`a[2][0] = 3`，输出 **`4 8 3`**。"
+    },
+    {
+      "id": "s2-q13",
+      "number": 13,
+      "section": "二、程序阅读题（共20小题，每小题2分，共40分）",
+      "type": "fill_blank",
+      "subject": "c",
+      "points": 2,
+      "difficulty": "medium",
+      "tags": ["static局部变量", "块作用域"],
+      "stem": "### 程序（二）\n```c\n#include <stdio.h>\nint y=3;\nint f()\n{\n    static int x;\n    {int y=2;}  //①\n    x+=y;\n    return x;\n}\nint main()\n{\n    for(int i=0; i<3; i++)\n        printf(\"%d \", f());\n    return 0;\n}\n```\n\n**13、请写出程序运行结果。**",
+      "images": [],
+      "acceptableAnswers": ["3 6 9", "3 6 9 "],
+      "answer": "3 6 9",
+      "rubric": [
+        { "id": "r1", "criterion": "识别块内 {int y=2;} 不影响外部 x+=y（取全局 y=3），且 static x 默认初值 0，输出 3 6 9", "points": 2 }
+      ],
+      "solution": "- `static int x;` 默认初始化为 `0` 且跨调用保留值；\n- `{int y = 2;}` 定义在独立花括号块内，离开 `}` 即销毁，因此 `x += y;` 使用的是全局变量 `y = 3`；\n- 三次调用 `f()` 依次返回 `3`、`6`、`9`，输出 **`3 6 9 `**。"
+    },
+    {
+      "id": "s2-q14",
+      "number": 14,
+      "section": "二、程序阅读题（共20小题，每小题2分，共40分）",
+      "type": "fill_blank",
+      "subject": "c",
+      "points": 2,
+      "difficulty": "easy",
+      "tags": ["块作用域", "变量遮蔽"],
+      "stem": "### 程序（二）\n```c\n#include <stdio.h>\nint y=3;\nint f()\n{\n    static int x;\n    {int y=2;}  //①\n    x+=y;\n    return x;\n}\nint main()\n{\n    for(int i=0; i<3; i++)\n        printf(\"%d \", f());\n    return 0;\n}\n```\n\n**14、如果把 ① 位置这一行的 `{}` 去掉会改变运行结果吗，回答“会”或“不会”。**",
+      "images": [],
+      "acceptableAnswers": ["会"],
+      "answer": "会",
+      "rubric": [
+        { "id": "r1", "criterion": "答出“会”（去掉花括号后局部 y=2 遮蔽全局 y=3，输出变为 2 4 6）", "points": 2 }
+      ],
+      "solution": "**会**。去掉 `{}` 后，`int y = 2;` 成为 `f()` 函数的局部变量并遮蔽全局变量 `y = 3`，此时 `x += y;` 每次加 `2`，运行结果变为 `2 4 6 `。"
+    },
+    {
+      "id": "s2-q15",
+      "number": 15,
+      "section": "二、程序阅读题（共20小题，每小题2分，共40分）",
+      "type": "fill_blank",
+      "subject": "c",
+      "points": 2,
+      "difficulty": "easy",
+      "tags": ["continue", "break", "循环控制"],
+      "stem": "### 程序（三）\n```c\n#include <stdio.h>\nint main() {\n    int num[7]={1,3,5,7,9,2,4}, sum = 0, count = 0;\n    for(int i=0;i<6;i++){\n        if(num[i] % 7 == 0)\n            continue; //①\n        sum += num[i];\n        count++;\n        if(count >= 4) {\n            break;\n        }\n    }\n    printf(\"%d\", sum);\n    return 0;\n}\n```\n\n**15、请写出程序运行结果。**",
+      "images": [],
+      "acceptableAnswers": ["18"],
+      "answer": "18",
+      "rubric": [
+        { "id": "r1", "criterion": "跳过 7 累加前 4 个不被 7 整除的元素 1+3+5+9=18", "points": 2 }
+      ],
+      "solution": "依次遍历 `num[0..5]`：`1`(count=1)、`3`(count=2)、`5`(count=3)、`7`(被 `continue` 跳过)、`9`(count=4 触发 `break`)。\n\n`sum = 1 + 3 + 5 + 9 =` **`18`**。"
+    },
+    {
+      "id": "s2-q16",
+      "number": 16,
+      "section": "二、程序阅读题（共20小题，每小题2分，共40分）",
+      "type": "fill_blank",
+      "subject": "c",
+      "points": 2,
+      "difficulty": "easy",
+      "tags": ["break", "循环控制"],
+      "stem": "### 程序（三）\n```c\n#include <stdio.h>\nint main() {\n    int num[7]={1,3,5,7,9,2,4}, sum = 0, count = 0;\n    for(int i=0;i<6;i++){\n        if(num[i] % 7 == 0)\n            continue; //①\n        sum += num[i];\n        count++;\n        if(count >= 4) {\n            break;\n        }\n    }\n    printf(\"%d\", sum);\n    return 0;\n}\n```\n\n**16、请写出把 ① 位置的 `continue` 改为 `break` 的程序运行结果。**",
+      "images": [],
+      "acceptableAnswers": ["9"],
+      "answer": "9",
+      "rubric": [
+        { "id": "r1", "criterion": "遇到 7 直接跳出循环，求得 1+3+5=9", "points": 2 }
+      ],
+      "solution": "改为 `break` 后，遍历到 `num[3] = 7` 时直接结束整个 `for` 循环，仅累加了 `1 + 3 + 5 =` **`9`**。"
+    },
+    {
+      "id": "s2-q17",
+      "number": 17,
+      "section": "二、程序阅读题（共20小题，每小题2分，共40分）",
+      "type": "fill_blank",
+      "subject": "c",
+      "points": 2,
+      "difficulty": "easy",
+      "tags": ["头文件", "strcat"],
+      "stem": "### 程序（四）\n```c\n#include <stdio.h>\n#include <____>  //17、请补足缺失的代码。\nint main() {\n    char s1[30] = \"Hello\";\n    char s2[] = \"World\";\n    strcat(s1, s2);\n    printf(\"%d\\n\", sizeof(s1)); // 18、请写出程序运行结果。\n    return 0;\n}\n```\n\n**17、请补足 `#include <____>` 中缺失的代码。**",
+      "images": [],
+      "acceptableAnswers": ["string.h"],
+      "answer": "string.h",
+      "rubric": [
+        { "id": "r1", "criterion": "填写 strcat 所在标准头文件 string.h", "points": 2 }
+      ],
+      "solution": "字符串拼接函数 `strcat` 声明在标准库头文件 **`string.h`** 中。"
+    },
+    {
+      "id": "s2-q18",
+      "number": 18,
+      "section": "二、程序阅读题（共20小题，每小题2分，共40分）",
+      "type": "fill_blank",
+      "subject": "c",
+      "points": 2,
+      "difficulty": "medium",
+      "tags": ["sizeof", "strlen陷阱"],
+      "stem": "### 程序（四）\n```c\n#include <stdio.h>\n#include <string.h>\nint main() {\n    char s1[30] = \"Hello\";\n    char s2[] = \"World\";\n    strcat(s1, s2);\n    printf(\"%d\\n\", sizeof(s1)); // 18、请写出程序运行结果。\n    return 0;\n}\n```\n\n**18、请写出程序运行结果。**",
+      "images": [],
+      "acceptableAnswers": ["30"],
+      "answer": "30",
+      "rubric": [
+        { "id": "r1", "criterion": "区分 sizeof(数组) 与 strlen，写出 30", "points": 2 }
+      ],
+      "solution": "`sizeof(s1)` 在编译期求的是字符数组 `s1` 分配的总字节数（`30 * sizeof(char) = 30`），与其中存放的字符串有效长度（`strlen(s1) == 10`）无关。输出 **`30`**。"
+    },
+    {
+      "id": "s2-q19",
+      "number": 19,
+      "section": "二、程序阅读题（共20小题，每小题2分，共40分）",
+      "type": "fill_blank",
+      "subject": "c",
+      "points": 2,
+      "difficulty": "easy",
+      "tags": ["数组形参", "指针"],
+      "stem": "### 程序（五）\n请完善顺序查找函数：\n```c\nint sequential_search(int *arr, int n, int key) {   // 19、int *arr 可以改为 int arr[]吗?\n    for(int i = 0; i<n; i++) {\n        if(_______) // 20、请补足缺失的代码。\n            return i;\n    }\n    return -1;\n}\n```\n\n**19、`int *arr` 可以改为 `int arr[]` 吗？（回答“可以”或“不可以”）**",
+      "images": [],
+      "acceptableAnswers": ["可以", "能", "是"],
+      "answer": "可以",
+      "rubric": [
+        { "id": "r1", "criterion": "答出“可以”（函数形参中 int arr[] 等价于 int *arr）", "points": 2 }
+      ],
+      "solution": "**可以**。在 C 语言函数形参列表中，数组形式 `int arr[]` 会由编译器自动等价调整为指向元素类型的指针 `int *arr`。"
+    },
+    {
+      "id": "s2-q20",
+      "number": 20,
+      "section": "二、程序阅读题（共20小题，每小题2分，共40分）",
+      "type": "fill_blank",
+      "subject": "c",
+      "points": 2,
+      "difficulty": "easy",
+      "tags": ["顺序查找"],
+      "stem": "### 程序（五）\n请完善顺序查找函数：\n```c\nint sequential_search(int *arr, int n, int key) {\n    for(int i = 0; i<n; i++) {\n        if(_______) // 20、请补足缺失的代码。\n            return i;\n    }\n    return -1;\n}\n```\n\n**20、请补足 `if(_______)` 中缺失的代码。**",
+      "images": [],
+      "acceptableAnswers": ["arr[i]==key", "key==arr[i]", "*(arr+i)==key", "key==*(arr+i)"],
+      "answer": "arr[i] == key",
+      "rubric": [
+        { "id": "r1", "criterion": "填写 arr[i] == key 或等价指针写法 *(arr + i) == key", "points": 2 }
+      ],
+      "solution": "顺序查找逐个比较当前元素是否等于目标值 `key`，填 **`arr[i] == key`**（或 `*(arr + i) == key`）。"
+    },
+    {
+      "id": "s2-q21",
+      "number": 21,
+      "section": "二、程序阅读题（共20小题，每小题2分，共40分）",
+      "type": "fill_blank",
+      "subject": "c",
+      "points": 2,
+      "difficulty": "easy",
+      "tags": ["指针运算", "数组遍历"],
+      "stem": "### 程序（六）\n以下函数用指针计算数组元素之和：\n```c\nint sum_array(int *arr, int n) {\n    int sum = 0;\n    int *p = arr;\n    int *end = ______; // 21、请补足缺失的代码。\n    while(p < end) {\n        sum += ______; // 22、请补足缺失的代码。\n        p++;\n    }\n    return sum;\n}\n```\n\n**21、请补足 `int *end = ______;` 中缺失的代码。**",
+      "images": [],
+      "acceptableAnswers": ["arr+n", "p+n", "&arr[n]"],
+      "answer": "arr + n",
+      "rubric": [
+        { "id": "r1", "criterion": "填写指向尾后元素的指针 arr + n（或 p + n / &arr[n]）", "points": 2 }
+      ],
+      "solution": "循环条件为 `p < end`，因此 `end` 应指向数组末尾最后一个元素的下一位置（尾后指针），即 **`arr + n`**（或 `p + n`、`&arr[n]`）。"
+    },
+    {
+      "id": "s2-q22",
+      "number": 22,
+      "section": "二、程序阅读题（共20小题，每小题2分，共40分）",
+      "type": "fill_blank",
+      "subject": "c",
+      "points": 2,
+      "difficulty": "easy",
+      "tags": ["指针解引用"],
+      "stem": "### 程序（六）\n以下函数用指针计算数组元素之和：\n```c\nint sum_array(int *arr, int n) {\n    int sum = 0;\n    int *p = arr;\n    int *end = arr + n;\n    while(p < end) {\n        sum += ______; // 22、请补足缺失的代码。\n        p++;\n    }\n    return sum;\n}\n```\n\n**22、请补足 `sum += ______;` 中缺失的代码。**",
+      "images": [],
+      "acceptableAnswers": ["*p", "p[0]"],
+      "answer": "*p",
+      "rubric": [
+        { "id": "r1", "criterion": "通过解引用 *p 累加当前指针指向的数组元素", "points": 2 }
+      ],
+      "solution": "通过解引用指针 `p` 取出当前元素累加到 `sum`，填 **`*p`**。"
+    },
+    {
+      "id": "s2-q23",
+      "number": 23,
+      "section": "二、程序阅读题（共20小题，每小题2分，共40分）",
+      "type": "fill_blank",
+      "subject": "c",
+      "points": 2,
+      "difficulty": "easy",
+      "tags": ["typedef", "结构体"],
+      "stem": "### 程序（七）\n补全以下代码，统计结构体数组 `emp` 中工资（`salary`）大于 5000 的员工人数：\n```c\n#include <stdio.h>\n______ struct {   //23、请补足缺失的代码。\n    char name[20];\n    int salary;\n}Employee;\nint main() {\n    Employee emp[3] = { {\"张三\", 4500},{\"李四\", 6000},{\"王五\", 5200} };\n    for(int i=0;i<3;i++)\n        if(____>5000) count++;  //24、请补足缺失的代码。\n    printf(\"工资高于 5000 的员工有%d 人\", count);\n    return 0;\n}\n```\n*(注：原卷印刷省略了 `int count = 0;` 定义)*\n\n**23、请补足第 23 处缺失的关键字。**",
+      "images": [],
+      "acceptableAnswers": ["typedef"],
+      "answer": "typedef",
+      "rubric": [
+        { "id": "r1", "criterion": "填写关键字 typedef 将结构体别名为 Employee", "points": 2 }
+      ],
+      "solution": "`main` 函数中直接使用 `Employee` 作为类型名定义结构体数组，故定义结构体时必须加上关键字 **`typedef`**。"
+    },
+    {
+      "id": "s2-q24",
+      "number": 24,
+      "section": "二、程序阅读题（共20小题，每小题2分，共40分）",
+      "type": "fill_blank",
+      "subject": "c",
+      "points": 2,
+      "difficulty": "easy",
+      "tags": ["结构体数组", "成员访问"],
+      "stem": "### 程序（七）\n补全以下代码，统计结构体数组 `emp` 中工资（`salary`）大于 5000 的员工人数：\n```c\n#include <stdio.h>\ntypedef struct {\n    char name[20];\n    int salary;\n}Employee;\nint main() {\n    Employee emp[3] = { {\"张三\", 4500},{\"李四\", 6000},{\"王五\", 5200} };\n    for(int i=0;i<3;i++)\n        if(____>5000) count++;  //24、请补足缺失的代码。\n    printf(\"工资高于 5000 的员工有%d 人\", count);\n    return 0;\n}\n```\n\n**24、请补足 `if(____>5000)` 中缺失的代码。**",
+      "images": [],
+      "acceptableAnswers": ["emp[i].salary", "(emp+i)->salary"],
+      "answer": "emp[i].salary",
+      "rubric": [
+        { "id": "r1", "criterion": "填写结构体数组成员访问表达式 emp[i].salary（或 (emp+i)->salary）", "points": 2 }
+      ],
+      "solution": "访问结构体数组第 `i` 个元素的 `salary` 成员，使用点运算符：**`emp[i].salary`**（或指针写法 `(emp + i)->salary`）。"
+    },
+    {
+      "id": "s2-q25",
+      "number": 25,
+      "section": "二、程序阅读题（共20小题，每小题2分，共40分）",
+      "type": "fill_blank",
+      "subject": "c",
+      "points": 2,
+      "difficulty": "easy",
+      "tags": ["选择排序"],
+      "stem": "### 程序（八）\n完善选择排序算法（升序）：\n```c\nvoid selection_sort(int *arr, int n) {\n    for(int i=0; i<n-1; i++) {\n        int min_idx = i;\n        for(int j=i+1; j<n; j++) {\n            if(_______) // 25、请补足缺失的代码。\n                min_idx = j;\n        }\n        int temp = arr[i];\n        arr[i] = _______; // 26、请补足缺失的代码。\n        arr[min_idx] = temp;\n    }\n}\n```\n\n**25、请补足第 25 处 `if(_______)` 中缺失的代码。**",
+      "images": [],
+      "acceptableAnswers": ["arr[j]<arr[min_idx]", "arr[min_idx]>arr[j]"],
+      "answer": "arr[j] < arr[min_idx]",
+      "rubric": [
+        { "id": "r1", "criterion": "填写比较条件 arr[j] < arr[min_idx]（或 arr[min_idx] > arr[j]）更新最小值下标", "points": 2 }
+      ],
+      "solution": "内层循环寻找未排序区间 `[i+1, n-1]` 中比当前最小值更小的元素，条件为 **`arr[j] < arr[min_idx]`**。"
+    },
+    {
+      "id": "s2-q26",
+      "number": 26,
+      "section": "二、程序阅读题（共20小题，每小题2分，共40分）",
+      "type": "fill_blank",
+      "subject": "c",
+      "points": 2,
+      "difficulty": "easy",
+      "tags": ["选择排序", "元素交换"],
+      "stem": "### 程序（八）\n完善选择排序算法：\n```c\nvoid selection_sort(int *arr, int n) {\n    for(int i=0; i<n-1; i++) {\n        int min_idx = i;\n        for(int j=i+1; j<n; j++) {\n            if(arr[j] < arr[min_idx])\n                min_idx = j;\n        }\n        int temp = arr[i];\n        arr[i] = _______; // 26、请补足缺失的代码。\n        arr[min_idx] = temp;\n    }\n}\n```\n\n**26、请补足第 26 处 `arr[i] = _______;` 中缺失的代码。**",
+      "images": [],
+      "acceptableAnswers": ["arr[min_idx]"],
+      "answer": "arr[min_idx]",
+      "rubric": [
+        { "id": "r1", "criterion": "填写 arr[min_idx] 完成 arr[i] 与 arr[min_idx] 交换", "points": 2 }
+      ],
+      "solution": "经典三步交换 `arr[i]` 与 `arr[min_idx]`，第 2 步填 **`arr[min_idx]`**。"
+    },
+    {
+      "id": "s2-q27",
+      "number": 27,
+      "section": "二、程序阅读题（共20小题，每小题2分，共40分）",
+      "type": "fill_blank",
+      "subject": "c",
+      "points": 2,
+      "difficulty": "easy",
+      "tags": ["字符串拼接", "字符串结束符"],
+      "stem": "### 程序（九）\n以下函数的功能为将字符串 `s` 连接到数组 `dest` 的末尾，并返回新字符串的长度：\n```c\nint str_cat_len(char *dest, char *s) {\n    char *p = dest;\n    while(*p != '\\0') {\n        p++;\n    }\n    char *q = s;\n    while(*q != '\\0') {\n        *p = *q;\n        p++;\n        q++;\n    }\n    *p = ______;  //27、请补足缺失的代码。\n    return ______; //28、请补足缺失的代码。\n}\n```\n\n**27、请补足 `*p = ______;` 中缺失的代码。**",
+      "images": [],
+      "acceptableAnswers": ["'\\0'", "0"],
+      "answer": "'\\0'",
+      "rubric": [
+        { "id": "r1", "criterion": "在拼接后的字符串末尾补写结束符 '\\0'（或 0）", "points": 2 }
+      ],
+      "solution": "`while(*q != '\\0')` 结束时未拷贝结束符，必须在 `*p` 处手动写入 **`'\\0'`**（等价于 `0`）。"
+    },
+    {
+      "id": "s2-q28",
+      "number": 28,
+      "section": "二、程序阅读题（共20小题，每小题2分，共40分）",
+      "type": "fill_blank",
+      "subject": "c",
+      "points": 2,
+      "difficulty": "medium",
+      "tags": ["指针相减", "字符串长度"],
+      "stem": "### 程序（九）\n以下函数的功能为将字符串 `s` 连接到数组 `dest` 的末尾，并返回新字符串的长度：\n```c\nint str_cat_len(char *dest, char *s) {\n    char *p = dest;\n    while(*p != '\\0') {\n        p++;\n    }\n    char *q = s;\n    while(*q != '\\0') {\n        *p = *q;\n        p++;\n        q++;\n    }\n    *p = '\\0';\n    return ______; //28、请补足缺失的代码。\n}\n```\n\n**28、请补足 `return ______;` 中缺失的代码。**",
+      "images": [],
+      "acceptableAnswers": ["p-dest", "(int)(p-dest)", "strlen(dest)"],
+      "answer": "p - dest",
+      "rubric": [
+        { "id": "r1", "criterion": "利用指针相减计算新串长度 p - dest（或等价写法）", "points": 2 }
+      ],
+      "solution": "此时 `p` 正好指向新字符串末尾的 `'\\0'`，`dest` 指向首字符，两指针相减 **`p - dest`** 即为新字符串的有效长度（不含 `'\\0'`）。"
+    },
+    {
+      "id": "s2-q29",
+      "number": 29,
+      "section": "二、程序阅读题（共20小题，每小题2分，共40分）",
+      "type": "fill_blank",
+      "subject": "c",
+      "points": 2,
+      "difficulty": "easy",
+      "tags": ["switch", "case穿透", "取模"],
+      "stem": "### 程序（十）\n```c\n#include <stdio.h>\nint main()\n{   int a = 2, b = 3;\n    switch(a * b % 4)   //①\n    {\n    case 0: printf(\"0\");\n    case 2: printf(\"2\");\n    case 1: printf(\"1\"); break;\n    default: printf(\"D\");\n    }\n    return 0;\n}\n```\n\n**29、请写出程序运行结果。**",
+      "images": [],
+      "acceptableAnswers": ["21"],
+      "answer": "21",
+      "rubric": [
+        { "id": "r1", "criterion": "算出 2*3%4=2 并识别 case 2 穿透到 case 1 遇 break 结束，输出 21", "points": 2 }
+      ],
+      "solution": "`a * b % 4 = 2 * 3 % 4 = 6 % 4 = 2`，进入 `case 2:` 输出 `2`；由于 `case 2:` 后没有 `break;`，继续穿透执行 `case 1:` 输出 `1` 后遇到 `break;` 结束。输出 **`21`**。"
+    },
+    {
+      "id": "s2-q30",
+      "number": 30,
+      "section": "二、程序阅读题（共20小题，每小题2分，共40分）",
+      "type": "fill_blank",
+      "subject": "c",
+      "points": 2,
+      "difficulty": "easy",
+      "tags": ["switch", "整数除法"],
+      "stem": "### 程序（十）\n```c\n#include <stdio.h>\nint main()\n{   int a = 2, b = 3;\n    switch(a * b % 4)   //①\n    {\n    case 0: printf(\"0\");\n    case 2: printf(\"2\");\n    case 1: printf(\"1\"); break;\n    default: printf(\"D\");\n    }\n    return 0;\n}\n```\n\n**30、请写出把 ① 位置改为 `a * b / 4` 后的程序运行结果。**",
+      "images": [],
+      "acceptableAnswers": ["1"],
+      "answer": "1",
+      "rubric": [
+        { "id": "r1", "criterion": "按整数除法算出 2*3/4=1，匹配 case 1 输出 1 并 break", "points": 2 }
+      ],
+      "solution": "整数除法 `a * b / 4 = 6 / 4 = 1`，直接进入 `case 1:` 输出 `1` 并遇到 `break;` 结束。输出 **`1`**。"
+    },
+    {
+      "id": "s2-q31",
+      "number": 31,
+      "section": "三、程序设计题（共2小题，每小题10分，共20分）",
+      "type": "c_code",
+      "subject": "c",
+      "points": 10,
+      "difficulty": "easy",
+      "tags": ["最大公约数", "辗转相除法", "函数定义"],
+      "stem": "### 第 31 题（10 分）：求两个正整数的最大公约数\n\n从键盘输入两个正整数 `m` 和 `n`，编写函数 `gcd` 求 `m` 和 `n` 的最大公约数，在主函数中调用 `gcd`，测试其功能是否正常。\n\n函数 `gcd` 原型如下：\n```c\nint gcd(int, int);\n```\n\n> **原卷评分要求**：`gcd` 函数 **6 分**，主函数 **4 分**。**若未定义函数，即使正确，只能获得 6 分。**\n\n### 输入输出格式\n- 输入：一行两个正整数 `m n`（空格分隔）；\n- 输出：一行一个整数，表示最大公约数。",
+      "images": [],
+      "starterCode": "#include <stdio.h>\n\nint gcd(int m, int n) {\n    // TODO: 使用辗转相除法求最大公约数\n    return 1;\n}\n\nint main(void) {\n    int m, n;\n    // TODO: 读入 m 和 n，调用 gcd 并输出结果\n    \n    return 0;\n}\n",
+      "referenceCode": "#include <stdio.h>\n\nint gcd(int m, int n) {\n    while (n != 0) {\n        int r = m % n;\n        m = n;\n        n = r;\n    }\n    return m;\n}\n\nint main(void) {\n    int m, n;\n    if (scanf(\"%d %d\", &m, &n) != 2) return 0;\n    printf(\"%d\\n\", gcd(m, n));\n    return 0;\n}\n",
+      "testCases": [
+        { "id": "tc1", "name": "样例 1：常规正整数 (48, 18)", "input": "48 18\n", "expectedOutput": "6", "hidden": false },
+        { "id": "tc2", "name": "样例 2：互质数 (17, 13)", "input": "17 13\n", "expectedOutput": "1", "hidden": false },
+        { "id": "tc3", "name": "隐藏 1：m < n (24, 36)", "input": "24 36\n", "expectedOutput": "12", "hidden": true },
+        { "id": "tc4", "name": "隐藏 2：倍数关系 (100, 25)", "input": "100 25\n", "expectedOutput": "25", "hidden": true },
+        { "id": "tc5", "name": "隐藏 3：两数相等 (99, 99)", "input": "99 99\n", "expectedOutput": "99", "hidden": true }
+      ],
+      "rubric": [
+        { "id": "r1", "criterion": "正确定义函数 int gcd(int, int) 并实现最大公约数算法（如辗转相除法/递归欧几里得算法）；若未定义该函数整题封顶 6 分", "points": 6 },
+        { "id": "r2", "criterion": "主函数正确读入两个正整数，调用 gcd 并正确输出最大公约数", "points": 4 }
+      ],
+      "solution": "使用欧几里得辗转相除法：当 `n != 0` 时反复令 `(m, n) = (n, m % n)`，循环结束时 `m` 即为最大公约数。\n\n```c\n#include <stdio.h>\n\nint gcd(int m, int n) {\n    while (n != 0) {\n        int r = m % n;\n        m = n;\n        n = r;\n    }\n    return m;\n}\n\nint main(void) {\n    int m, n;\n    if (scanf(\"%d %d\", &m, &n) != 2) return 0;\n    printf(\"%d\\n\", gcd(m, n));\n    return 0;\n}\n```"
+    },
+    {
+      "id": "s2-q32",
+      "number": 32,
+      "section": "三、程序设计题（共2小题，每小题10分，共20分）",
+      "type": "c_code",
+      "subject": "c",
+      "points": 10,
+      "difficulty": "medium",
+      "tags": ["二维数组", "矩阵转置", "函数参数"],
+      "stem": "### 第 32 题（10 分）：$m \\times n$ 阶矩阵转置\n\n编程计算并输出 $m \\times n$ 阶矩阵的转置矩阵，其中已知 $m$ 和 $n$ 的值都不超过 $10$。要求按如下函数原型编程实现 $m \\times n$ 阶矩阵的转置，并在主函数中调用：\n```c\nvoid Transpose(int a[][N], int at[][M], int m, int n);\n```\n其中，二维数组 `a` 用于存放转置之前的矩阵，二维数组 `at` 用于存放转置之后的矩阵（建议定义 `#define M 10`、`#define N 10`）。\n\n> **原卷评分要求**：`Transpose` 函数 **6 分**，主函数 **4 分**。**若未定义函数，即使正确，只能获得 6 分。**\n\n### 统一测试格式（用于本地自动评测）\n- 输入：第一行两个整数 `m n`（$1 \\le m, n \\le 10$），接下来 `m` 行每行 `n` 个整数；\n- 输出：转置后的 `n` 行 `m` 列矩阵（每行元素以单个空格分隔）。\n\n```text\n输入：\n3 4\n1 2 3 4\n5 6 7 8\n9 10 11 12\n输出：\n1 5 9\n2 6 10\n3 7 11\n4 8 12\n```",
+      "images": [],
+      "starterCode": "#include <stdio.h>\n\n#define M 10\n#define N 10\n\nvoid Transpose(int a[][N], int at[][M], int m, int n) {\n    // TODO: 将 m 行 n 列矩阵 a 转置存入 at（n 行 m 列）\n    \n}\n\nint main(void) {\n    int m, n;\n    int a[M][N], at[N][M];\n    // TODO: 读入 m, n 与矩阵 a，调用 Transpose，输出转置后的矩阵 at\n    \n    return 0;\n}\n",
+      "referenceCode": "#include <stdio.h>\n\n#define M 10\n#define N 10\n\nvoid Transpose(int a[][N], int at[][M], int m, int n) {\n    for (int i = 0; i < m; i++) {\n        for (int j = 0; j < n; j++) {\n            at[j][i] = a[i][j];\n        }\n    }\n}\n\nstatic void PrintMatrix(int mat[][M], int rows, int cols) {\n    for (int i = 0; i < rows; i++) {\n        for (int j = 0; j < cols; j++) {\n            if (j > 0) putchar(' ');\n            printf(\"%d\", mat[i][j]);\n        }\n        putchar('\\n');\n    }\n}\n\nint main(void) {\n    int m, n;\n    int a[M][N], at[N][M];\n    if (scanf(\"%d %d\", &m, &n) != 2) return 0;\n    for (int i = 0; i < m; i++) {\n        for (int j = 0; j < n; j++) {\n            scanf(\"%d\", &a[i][j]);\n        }\n    }\n    Transpose(a, at, m, n);\n    PrintMatrix(at, n, m);\n    return 0;\n}\n",
+      "testCases": [
+        {
+          "id": "tc1",
+          "name": "样例 1：原卷 3×4 矩阵",
+          "input": "3 4\n1 2 3 4\n5 6 7 8\n9 10 11 12\n",
+          "expectedOutput": "1 5 9\n2 6 10\n3 7 11\n4 8 12",
+          "hidden": false
+        },
+        {
+          "id": "tc2",
+          "name": "样例 2：2×2 方阵",
+          "input": "2 2\n1 2\n3 4\n",
+          "expectedOutput": "1 3\n2 4",
+          "hidden": false
+        },
+        {
+          "id": "tc3",
+          "name": "隐藏 1：1×4 行向量转列向量",
+          "input": "1 4\n10 20 30 40\n",
+          "expectedOutput": "10\n20\n30\n40",
+          "hidden": true
+        },
+        {
+          "id": "tc4",
+          "name": "隐藏 2：3×1 列向量转行向量",
+          "input": "3 1\n-1\n0\n5\n",
+          "expectedOutput": "-1 0 5",
+          "hidden": true
+        }
+      ],
+      "rubric": [
+        { "id": "r1", "criterion": "按原型 void Transpose(int a[][N], int at[][M], int m, int n) 实现矩阵转置 at[j][i] = a[i][j]；若未定义该函数整题封顶 6 分", "points": 6 },
+        { "id": "r2", "criterion": "主函数正确准备/读入 m×n 矩阵，调用 Transpose 并按 n 行 m 列输出转置矩阵", "points": 4 }
+      ],
+      "solution": "矩阵转置核心公式为 `at[j][i] = a[i][j]`（$0 \\le i < m, 0 \\le j < n$），输出时行数为 `n`、列数为 `m`。\n\n```c\n#include <stdio.h>\n#define M 10\n#define N 10\n\nvoid Transpose(int a[][N], int at[][M], int m, int n) {\n    for (int i = 0; i < m; i++) {\n        for (int j = 0; j < n; j++) {\n            at[j][i] = a[i][j];\n        }\n    }\n}\n\nint main(void) {\n    int m, n, a[M][N], at[N][M];\n    if (scanf(\"%d %d\", &m, &n) != 2) return 0;\n    for (int i = 0; i < m; i++)\n        for (int j = 0; j < n; j++)\n            scanf(\"%d\", &a[i][j]);\n    Transpose(a, at, m, n);\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            if (j > 0) putchar(' ');\n            printf(\"%d\", at[i][j]);\n        }\n        putchar('\\n');\n    }\n    return 0;\n}\n```"
+    },
+    {
+      "id": "s2-q33",
+      "number": 33,
+      "section": "四、综合题（共1小题，每小题20分，共20分）",
+      "type": "c_code",
+      "subject": "c",
+      "points": 20,
+      "difficulty": "hard",
+      "tags": ["冒泡排序", "有序数组插入", "指针参数", "函数模块化"],
+      "stem": "### 第 33 题（20 分）：冒泡排序与有序数组插入综合题\n\n请按要求编写并测试以下三个函数：\n1. `void input(int arr[], int *n)`：实现从键盘输入数组元素个数 `*n` 与数组元素，并用**冒泡排序算法**将该数组元素**升序**排列；\n2. `void insert(int arr[], int *n, int x)`：实现在升序数组中查找 `x` 应插入的位置，将 `x` 插入数组中（更新 `*n`），使数组元素仍按升序排列；\n3. `void print(int arr[], int n)`：将插入 `x` 之后的数组输出至屏幕；\n4. 在主函数 `main()` 中依次调用这三个函数完成测试。\n\n**提示**：插入法的关键在于先找到正确的插入位置，然后依次后移插入位置及其后的所有元素，腾出空位放入待插入的元素（原理如下图所示）。\n\n> **原卷评分要求**：`input` 函数定义 **6 分**，`insert` 函数定义 **6 分**，`print` 函数 **4 分**，主函数 **4 分**。**若未定义函数，即使正确，只能获得 12 分。**\n\n### 统一测试格式（用于本地自动评测）\n- 输入：\n  - 第一行：数组元素个数 `n`（$1 \\le n \\le 100$）；\n  - 第二行：`n` 个整数（可能无序）；\n  - 第三行：待插入的整数 `x`；\n- 输出：一行，升序输出插入 `x` 后的 `n + 1` 个整数，相邻两数以单个空格分隔。",
+      "images": [
+        { "url": "/assets/insert-array-diagram.svg", "caption": "图 1：在有序数组 [1, 4, 8, 10, 25] 中插入 7 的后移与插入步骤示意图" }
+      ],
+      "starterCode": "#include <stdio.h>\n\nvoid input(int arr[], int *n) {\n    // TODO: 读入 *n 及 *n 个元素，并用冒泡排序升序排列\n    \n}\n\nvoid insert(int arr[], int *n, int x) {\n    // TODO: 查找位置、后移大于 x 的元素、插入 x 并更新 *n\n    \n}\n\nvoid print(int arr[], int n) {\n    // TODO: 输出数组全部 n 个元素（空格分隔）\n    \n}\n\nint main(void) {\n    int arr[105];\n    int n = 0, x;\n    // TODO: 依次调用 input -> 读入 x -> 调用 insert -> 调用 print\n    \n    return 0;\n}\n",
+      "referenceCode": "#include <stdio.h>\n\nvoid input(int arr[], int *n) {\n    if (scanf(\"%d\", n) != 1) {\n        *n = 0;\n        return;\n    }\n    for (int i = 0; i < *n; i++) {\n        scanf(\"%d\", &arr[i]);\n    }\n    for (int i = 0; i < *n - 1; i++) {\n        for (int j = 0; j < *n - 1 - i; j++) {\n            if (arr[j] > arr[j + 1]) {\n                int temp = arr[j];\n                arr[j] = arr[j + 1];\n                arr[j + 1] = temp;\n            }\n        }\n    }\n}\n\nvoid insert(int arr[], int *n, int x) {\n    int i = *n - 1;\n    while (i >= 0 && arr[i] > x) {\n        arr[i + 1] = arr[i];\n        i--;\n    }\n    arr[i + 1] = x;\n    (*n)++;\n}\n\nvoid print(int arr[], int n) {\n    for (int i = 0; i < n; i++) {\n        if (i > 0) putchar(' ');\n        printf(\"%d\", arr[i]);\n    }\n    putchar('\\n');\n}\n\nint main(void) {\n    int arr[105];\n    int n = 0, x;\n    input(arr, &n);\n    if (scanf(\"%d\", &x) != 1) return 0;\n    insert(arr, &n, x);\n    print(arr, n);\n    return 0;\n}\n",
+      "testCases": [
+        {
+          "id": "tc1",
+          "name": "样例 1：原卷配图示例（插入中间值 7）",
+          "input": "5\n1 4 8 10 25\n7\n",
+          "expectedOutput": "1 4 7 8 10 25",
+          "hidden": false
+        },
+        {
+          "id": "tc2",
+          "name": "样例 2：无序输入需先冒泡排序再插入",
+          "input": "5\n25 4 10 1 8\n7\n",
+          "expectedOutput": "1 4 7 8 10 25",
+          "hidden": false
+        },
+        {
+          "id": "tc3",
+          "name": "隐藏 1：插入最小值到数组首部",
+          "input": "4\n10 5 20 15\n2\n",
+          "expectedOutput": "2 5 10 15 20",
+          "hidden": true
+        },
+        {
+          "id": "tc4",
+          "name": "隐藏 2：插入最大值到数组尾部",
+          "input": "4\n3 9 1 6\n99\n",
+          "expectedOutput": "1 3 6 9 99",
+          "hidden": true
+        },
+        {
+          "id": "tc5",
+          "name": "隐藏 3：插入重复值与负数",
+          "input": "4\n-5 0 4 4\n4\n",
+          "expectedOutput": "-5 0 4 4 4",
+          "hidden": true
+        }
+      ],
+      "rubric": [
+        { "id": "r1", "criterion": "正确定义 input(int arr[], int *n)：读入元素个数与数据，并使用冒泡排序升序排列", "points": 6 },
+        { "id": "r2", "criterion": "正确定义 insert(int arr[], int *n, int x)：正确定位并后移大于 x 的元素，插入 x 且执行 (*n)++ 更新长度", "points": 6 },
+        { "id": "r3", "criterion": "正确定义 print(int arr[], int n)：完整正确输出数组元素", "points": 4 },
+        { "id": "r4", "criterion": "主函数合理分配容量并依次调用 input、读入 x、调用 insert 与 print（若未按要求定义函数，总分封顶 12 分）", "points": 4 }
+      ],
+      "solution": "三个核心要点：\n1. `input` 中使用双重循环冒泡排序，注意通过 `*n` 访问/修改元素个数；\n2. `insert` 从后往前扫描（`i = *n - 1`），只要 `i >= 0 && arr[i] > x` 就执行 `arr[i + 1] = arr[i]; i--;`，循环结束后把 `x` 放入 `arr[i + 1]`，最后**千万别忘写 `(*n)++`**（括号不能省，`*n++` 会移动指针而非增加值！）；\n3. 主函数中为 `arr` 预留足够容量以防插入后越界。\n\n```c\n#include <stdio.h>\n\nvoid input(int arr[], int *n) {\n    scanf(\"%d\", n);\n    for (int i = 0; i < *n; i++) scanf(\"%d\", &arr[i]);\n    for (int i = 0; i < *n - 1; i++)\n        for (int j = 0; j < *n - 1 - i; j++)\n            if (arr[j] > arr[j + 1]) {\n                int t = arr[j]; arr[j] = arr[j + 1]; arr[j + 1] = t;\n            }\n}\n\nvoid insert(int arr[], int *n, int x) {\n    int i = *n - 1;\n    while (i >= 0 && arr[i] > x) {\n        arr[i + 1] = arr[i];\n        i--;\n    }\n    arr[i + 1] = x;\n    (*n)++;\n}\n\nvoid print(int arr[], int n) {\n    for (int i = 0; i < n; i++) printf(\"%s%d\", i ? \" \" : \"\", arr[i]);\n    putchar('\\n');\n}\n\nint main(void) {\n    int arr[105], n = 0, x;\n    input(arr, &n);\n    scanf(\"%d\", &x);\n    insert(arr, &n, x);\n    print(arr, n);\n    return 0;\n}\n```"
+    }
+  ]
+}
