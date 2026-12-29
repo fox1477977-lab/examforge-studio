@@ -1,0 +1,122 @@
+{
+  "id": "exam-math-calculus-01",
+  "title": "高等数学（上）期中真题还原卷（示例）",
+  "subtitle": "覆盖极限、导数概念、隐函数求导、定积分几何应用与微分中值定理证明",
+  "subject": "math",
+  "sourceType": "restored",
+  "sourceNote": "原题还原示例卷 · 含配图与逐项采分点 Rubric",
+  "durationMinutes": 60,
+  "totalPoints": 50,
+  "tags": ["极限", "泰勒展开", "可导性", "隐函数求导", "定积分应用", "中值定理"],
+  "createdAt": "2026-12-29T10:00:00.000Z",
+  "updatedAt": "2026-12-29T10:00:00.000Z",
+  "questions": [
+    {
+      "id": "m-q1",
+      "number": 1,
+      "section": "一、单项选择题",
+      "type": "single_choice",
+      "subject": "math",
+      "points": 5,
+      "difficulty": "easy",
+      "tags": ["极限", "泰勒展开"],
+      "stem": "计算极限 $\\lim_{x \\to 0} \\dfrac{x - \\sin x}{x^3}$ 的值为（  ）",
+      "images": [],
+      "options": [
+        { "key": "A", "text": "$\\dfrac{1}{2}$" },
+        { "key": "B", "text": "$\\dfrac{1}{6}$" },
+        { "key": "C", "text": "$-\\dfrac{1}{6}$" },
+        { "key": "D", "text": "$0$" }
+      ],
+      "answer": "B",
+      "rubric": [
+        { "id": "r1", "criterion": "正确识别 0/0 型未定式并选出 B (1/6)", "points": 5 }
+      ],
+      "solution": "**解法一（泰勒展开）：**\n由 $\\sin x = x - \\dfrac{x^3}{6} + o(x^3)$，代入得：\n$$\\lim_{x \\to 0} \\frac{x - \\left(x - \\frac{x^3}{6} + o(x^3)\\right)}{x^3} = \\lim_{x \\to 0} \\frac{\\frac{x^3}{6} + o(x^3)}{x^3} = \\frac{1}{6}$$\n\n**解法二（洛必达法则）：**\n$$\\lim_{x \\to 0} \\frac{x - \\sin x}{x^3} = \\lim_{x \\to 0} \\frac{1 - \\cos x}{3x^2} = \\lim_{x \\to 0} \\frac{\\frac{1}{2}x^2}{3x^2} = \\frac{1}{6}$$\n故选 **B**。"
+    },
+    {
+      "id": "m-q2",
+      "number": 2,
+      "section": "二、多项选择题",
+      "type": "multi_choice",
+      "subject": "math",
+      "points": 5,
+      "difficulty": "medium",
+      "tags": ["连续性", "可导性", "极值"],
+      "stem": "设函数 $f(x)$ 在点 $x_0$ 的某邻域内有定义，下列说法**正确**的有（  ）",
+      "images": [],
+      "options": [
+        { "key": "A", "text": "若 $f(x)$ 在 $x_0$ 处可导，则 $f(x)$ 在 $x_0$ 处必连续" },
+        { "key": "B", "text": "若 $f(x)$ 在 $x_0$ 处取得极值，则必有 $f'(x_0) = 0$" },
+        { "key": "C", "text": "若 $f(x)$ 在 $x_0$ 处可导且取得极值，则必有 $f'(x_0) = 0$" },
+        { "key": "D", "text": "若 $f'(x_0) = 0$，则 $x_0$ 必是 $f(x)$ 的极值点" }
+      ],
+      "answer": "AC",
+      "rubric": [
+        { "id": "r1", "criterion": "选出 A（可导必连续）", "points": 2.5 },
+        { "id": "r2", "criterion": "选出 C（费马引理前提包含可导）且排除 B、D 干扰项", "points": 2.5 }
+      ],
+      "solution": "- **A 正确**：可导必连续是微分学基本性质。\n- **B 错误**：极值点处可能不可导，例如 $f(x) = |x|$ 在 $x = 0$ 处取得极小值但不可导。\n- **C 正确**：费马引理（Fermat's Theorem）：可导的极值点必为驻点。\n- **D 错误**：驻点不一定是极值点，例如 $f(x) = x^3$ 在 $x = 0$ 处 $f'(0) = 0$ 但无极值。\n\n综上选 **AC**。"
+    },
+    {
+      "id": "m-q3",
+      "number": 3,
+      "section": "三、填空题",
+      "type": "fill_blank",
+      "subject": "math",
+      "points": 5,
+      "difficulty": "medium",
+      "tags": ["隐函数求导"],
+      "stem": "设方程 $e^y + xy - e = 0$ 确定了隐函数 $y = y(x)$，则曲线 $y = y(x)$ 在点 $(0, 1)$ 处的切线斜率 $\\left.\\dfrac{dy}{dx}\\right|_{x=0} =$ ______。",
+      "images": [],
+      "acceptableAnswers": ["-1/e", "-e^(-1)", "-\\frac{1}{e}", "-\\dfrac{1}{e}"],
+      "answer": "-1/e",
+      "rubric": [
+        { "id": "r1", "criterion": "对隐函数两边正确求导并代入 (0, 1) 得到 -1/e", "points": 5 }
+      ],
+      "solution": "方程 $e^y + xy - e = 0$ 两边对 $x$ 求导得：\n$$e^y y' + y + x y' = 0$$\n将 $x = 0, y = 1$ 代入上式：\n$$e^1 \\cdot y'(0) + 1 + 0 = 0 \\implies y'(0) = -\\frac{1}{e}$$"
+    },
+    {
+      "id": "m-q4",
+      "number": 4,
+      "section": "四、解答与证明题",
+      "type": "math_subjective",
+      "subject": "math",
+      "points": 15,
+      "difficulty": "medium",
+      "tags": ["定积分应用", "面积与旋转体体积"],
+      "stem": "如图所示，设平面有界图形 $D$ 由曲线 $y = \\sqrt{x}$ 与 $y = x^2$ 所围成：\n\n1. 求平面图形 $D$ 的面积 $S$；\n2. 求平面图形 $D$ 绕 $x$ 轴旋转一周所得旋转体的体积 $V_x$。",
+      "images": [
+        { "url": "/assets/curve-area.svg", "caption": "图 1：曲线 y = √x 与 y = x² 围成的平面图形 D" }
+      ],
+      "answer": "S = 1/3, V_x = 3π/10",
+      "rubric": [
+        { "id": "r1", "criterion": "联立方程求出交点 (0,0) 与 (1,1)，并确定积分区间 [0,1] 及上下边界 √x ≥ x²", "points": 3 },
+        { "id": "r2", "criterion": "正确列出面积定积分并算出 S = 1/3", "points": 5 },
+        { "id": "r3", "criterion": "正确列出绕 x 轴旋转体体积公式 π∫[(√x)² - (x²)²]dx（不误写成 π∫(√x - x²)²dx）", "points": 4 },
+        { "id": "r4", "criterion": "准确计算定积分得出 V_x = 3π/10", "points": 3 }
+      ],
+      "solution": "**1. 求交点与面积 $S$：**\n联立 $\\begin{cases} y = \\sqrt{x} \\\\ y = x^2 \\end{cases}$，解得交点为 $(0, 0)$ 和 $(1, 1)$。在 $[0, 1]$ 上有 $\\sqrt{x} \\ge x^2$。\n$$S = \\int_0^1 (\\sqrt{x} - x^2)\\,dx = \\left[ \\frac{2}{3}x^{3/2} - \\frac{1}{3}x^3 \\right]_0^1 = \\frac{2}{3} - \\frac{1}{3} = \\frac{1}{3}$$\n\n**2. 求绕 $x$ 轴旋转体体积 $V_x$：**\n$$V_x = \\pi \\int_0^1 \\left( (\\sqrt{x})^2 - (x^2)^2 \\right) dx = \\pi \\int_0^1 (x - x^4)\\,dx = \\pi \\left[ \\frac{1}{2}x^2 - \\frac{1}{5}x^5 \\right]_0^1 = \\frac{3\\pi}{10}$$"
+    },
+    {
+      "id": "m-q5",
+      "number": 5,
+      "section": "四、解答与证明题",
+      "type": "math_subjective",
+      "subject": "math",
+      "points": 20,
+      "difficulty": "hard",
+      "tags": ["中值定理", "罗尔定理", "构造辅助函数"],
+      "stem": "设函数 $f(x)$ 在闭区间 $[0, 1]$ 上连续，在开区间 $(0, 1)$ 内可导，且满足 $f(0) = 0$，$f(1) = 1$。\n\n证明：至少存在一点 $\\xi \\in (0, 1)$，使得\n$$f'(\\xi) + \\frac{1}{\\xi} f(\\xi) = 2$$",
+      "images": [],
+      "answer": "构造辅助函数 F(x) = x f(x) - x^2，在 [0, 1] 上应用罗尔定理即可得证。",
+      "rubric": [
+        { "id": "r1", "criterion": "将结论变形为 ξ f'(ξ) + f(ξ) - 2ξ = 0，洞察出 (x f(x) - x²)' 的结构", "points": 5 },
+        { "id": "r2", "criterion": "正确构造辅助函数 F(x) = x f(x) - x²（或等价变形）", "points": 6 },
+        { "id": "r3", "criterion": "严谨验证罗尔定理三条件：在 [0,1] 连续、(0,1) 可导、且 F(0) = F(1) = 0", "points": 5 },
+        { "id": "r4", "criterion": "应用罗尔定理得出 F'(ξ) = 0 并除以 ξ > 0 化简回原命题结论", "points": 4 }
+      ],
+      "solution": "**证明：**\n\n将待证等式两边同乘 $\\xi$（注意到 $\\xi \\in (0, 1)$ 故 $\\xi \\neq 0$）：\n$$\\xi f'(\\xi) + f(\\xi) - 2\\xi = 0$$\n\n构造辅助函数：\n$$F(x) = x f(x) - x^2$$\n\n验证罗尔定理条件：\n1. 由 $f(x)$ 在 $[0, 1]$ 上连续，知 $F(x)$ 在 $[0, 1]$ 上连续；\n2. 由 $f(x)$ 在 $(0, 1)$ 内可导，知 $F(x)$ 在 $(0, 1)$ 内可导，且 $F'(x) = f(x) + x f'(x) - 2x$；\n3. 计算端点值：$F(0) = 0 \\cdot f(0) - 0^2 = 0$，$F(1) = 1 \\cdot f(1) - 1^2 = 1 - 1 = 0$，即 $F(0) = F(1)$。\n\n由**罗尔中值定理**，至少存在一点 $\\xi \\in (0, 1)$，使得 $F'(\\xi) = 0$，即：\n$$f(\\xi) + \\xi f'(\\xi) - 2\\xi = 0$$\n\n因为 $\\xi \\in (0, 1)$，所以 $\\xi \\neq 0$，两边同除以 $\\xi$ 得：\n$$f'(\\xi) + \\frac{1}{\\xi} f(\\xi) = 2$$\n证毕。"
+    }
+  ]
+}
