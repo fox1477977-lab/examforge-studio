@@ -1,0 +1,174 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #f4f6fa;
+  --surface: #ffffff;
+  --surface-subtle: #f8fafc;
+  --surface-hover: #eef2f9;
+  --fg: #0f172a;
+  --fg-muted: #475569;
+  --fg-subtle: #64748b;
+  --border: #dde3ee;
+  --border-strong: #c5d0e3;
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-soft: #eff6ff;
+  --accent-run: #16a34a;
+  --accent-run-hover: #15803d;
+  --accent-run-soft: #f0fdf4;
+  --warning: #d97706;
+  --warning-soft: #fffbeb;
+  --danger: #dc2626;
+  --danger-soft: #fef2f2;
+  --code-bg: #f1f5f9;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.06);
+}
+
+html.dark {
+  --bg: #0b1120;
+  --surface: #131c31;
+  --surface-subtle: #18233a;
+  --surface-hover: #1e2c47;
+  --fg: #f8fafc;
+  --fg-muted: #94a3b8;
+  --fg-subtle: #788aa4;
+  --border: #253450;
+  --border-strong: #364b70;
+  --primary: #3b82f6;
+  --primary-hover: #2563eb;
+  --primary-soft: rgba(59, 130, 246, 0.14);
+  --accent-run: #22c55e;
+  --accent-run-hover: #16a34a;
+  --accent-run-soft: rgba(34, 197, 94, 0.14);
+  --warning: #f59e0b;
+  --warning-soft: rgba(245, 158, 11, 0.14);
+  --danger: #ef4444;
+  --danger-soft: rgba(239, 68, 68, 0.15);
+  --code-bg: #0d1526;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: 'IBM Plex Sans', 'PingFang SC', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.6;
+}
+
+code, pre, .font-mono {
+  font-family: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+}
+
+/* Custom utility helpers */
+.ef-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.ef-input {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  color: var(--fg);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.ef-input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+
+/* KaTeX & Markdown prose polish */
+.math-prose {
+  font-size: 0.95rem;
+  line-height: 1.75;
+  color: var(--fg);
+}
+
+.math-prose p {
+  margin: 0.45rem 0;
+}
+
+.math-prose p:first-child {
+  margin-top: 0;
+}
+
+.math-prose p:last-child {
+  margin-bottom: 0;
+}
+
+.math-prose h3, .math-prose h4 {
+  font-weight: 600;
+  margin: 0.85rem 0 0.4rem;
+  color: var(--fg);
+}
+
+.math-prose ul, .math-prose ol {
+  margin: 0.45rem 0;
+  padding-left: 1.4rem;
+}
+
+.math-prose li {
+  margin: 0.2rem 0;
+}
+
+.math-prose blockquote {
+  margin: 0.6rem 0;
+  padding: 0.5rem 0.9rem;
+  border-left: 3px solid var(--primary);
+  background: var(--surface-subtle);
+  color: var(--fg-muted);
+  border-radius: 0 8px 8px 0;
+}
+
+.math-prose pre {
+  margin: 0.65rem 0;
+  padding: 0.85rem 1rem;
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow-x: auto;
+  font-size: 0.85rem;
+  line-height: 1.55;
+}
+
+.math-prose code:not(pre code) {
+  padding: 0.1rem 0.38rem;
+  border-radius: 5px;
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  font-size: 0.86em;
+}
+
+.math-prose .katex-display {
+  margin: 0.75rem 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.25rem 0;
+}
+
+/* CodeMirror container sizing */
+.cm-editor {
+  font-family: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace !important;
+  font-size: 13.5px;
+}
+
+.cm-editor.cm-focused {
+  outline: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
