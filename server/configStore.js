@@ -24,6 +24,8 @@ const DEFAULT_CONFIG = {
   visionModel: '',
   cTimeoutMs: 3000,
   cStd: 'c99',
+  syncRepo: 'fox1477977-lab/examforge-studio',
+  syncBranch: 'main',
 };
 
 function ensureDataDir() {
@@ -56,6 +58,8 @@ export function loadConfig() {
     visionApiKey: process.env.VISION_API_KEY || '',
     visionBaseUrl: process.env.VISION_BASE_URL || '',
     visionModel: process.env.VISION_MODEL || '',
+    syncRepo: process.env.EXAMFORGE_SYNC_REPO || DEFAULT_CONFIG.syncRepo,
+    syncBranch: process.env.EXAMFORGE_SYNC_BRANCH || DEFAULT_CONFIG.syncBranch,
     ...fileCfg,
   };
 }
@@ -77,6 +81,8 @@ export function getPublicConfig() {
     visionApiKeyMasked: maskSecret(cfg.visionApiKey),
     cTimeoutMs: Number(cfg.cTimeoutMs || 3000),
     cStd: cfg.cStd || 'c99',
+    syncRepo: cfg.syncRepo || DEFAULT_CONFIG.syncRepo,
+    syncBranch: cfg.syncBranch || DEFAULT_CONFIG.syncBranch,
   };
 }
 
@@ -93,6 +99,8 @@ export function saveConfig(patch = {}) {
     'visionBaseUrl',
     'visionModel',
     'cStd',
+    'syncRepo',
+    'syncBranch',
   ];
   for (const field of stringFields) {
     if (typeof patch[field] === 'string') {
