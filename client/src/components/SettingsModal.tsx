@@ -137,6 +137,24 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     }
   };
 
+  const applyPreset = (preset: 'deepseek' | 'bailian' | 'ollama') => {
+    setTestStatus(null);
+    if (preset === 'deepseek') {
+      setBaseUrl('https://api.deepseek.com');
+      setModel('deepseek-chat');
+      setReasonerModel('deepseek-reasoner');
+    } else if (preset === 'bailian') {
+      setBaseUrl('https://dashscope.aliyuncs.com/compatible-mode/v1');
+      setModel('deepseek-v3');
+      setReasonerModel('deepseek-r1');
+    } else if (preset === 'ollama') {
+      setBaseUrl('http://localhost:11434/v1');
+      setModel('deepseek-r1:8b');
+      setReasonerModel('deepseek-r1:8b');
+      if (!apiKey.trim()) setApiKey('ollama');
+    }
+  };
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
       <div
@@ -169,7 +187,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           {/* DeepSeek API Section */}
           <section className="space-y-3.5">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold m-0">DeepSeek 阅卷与变式命题 API</h3>
+              <h3 className="text-sm font-semibold m-0">AI 阅卷与变式命题 API（OpenAI 兼容）</h3>
               <span
                 className={`text-xs px-2 py-0.5 rounded-full font-medium ${
                   config?.hasApiKey
@@ -179,6 +197,31 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               >
                 {config?.hasApiKey ? '已配置密钥' : '未配置密钥（离线模式）'}
               </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5 text-xs">
+              <span className="text-[var(--fg-muted)]">一键填入预设：</span>
+              <button
+                type="button"
+                onClick={() => applyPreset('bailian')}
+                className="px-2.5 py-1 rounded-lg border border-[var(--primary)]/40 bg-[var(--primary-soft)] text-[var(--primary)] font-medium hover:opacity-90 cursor-pointer"
+              >
+                阿里云百炼
+              </button>
+              <button
+                type="button"
+                onClick={() => applyPreset('deepseek')}
+                className="px-2.5 py-1 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--fg)] font-medium cursor-pointer"
+              >
+                DeepSeek 官方
+              </button>
+              <button
+                type="button"
+                onClick={() => applyPreset('ollama')}
+                className="px-2.5 py-1 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--fg)] font-medium cursor-pointer"
+              >
+                本地 Ollama
+              </button>
             </div>
 
             <div>
@@ -233,6 +276,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   className="ef-input w-full rounded-lg px-3 py-2 text-sm font-mono"
                 />
                 <datalist id="deepseek-models">
+                  <option value="deepseek-v3" />
+                  <option value="deepseek-r1" />
+                  <option value="qwen-plus" />
+                  <option value="qwen-max" />
                   <option value="deepseek-chat" />
                   <option value="deepseek-reasoner" />
                 </datalist>
@@ -272,7 +319,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 ) : (
                   <PlugsConnected size={14} aria-hidden="true" />
                 )}
-                测试 DeepSeek 连通性
+                测试 API 连通性
               </button>
               {testStatus && (
                 <span

@@ -113,6 +113,17 @@ export async function callChatCompletion({
     if (err.name === 'AbortError') {
       throw new Error(`API 请求超时（超过 ${Math.round(timeoutMs / 1000)} 秒）`);
     }
+    const causeCode = err?.cause?.code || '';
+    const causeMsg = err?.cause?.message || '';
+    if (causeCode || causeMsg) {
+      const extraHint =
+        causeCode === 'SELF_SIGNED_CERT_IN_CHAIN'
+          ? '（检测到自签名证书/代理拦截；若使用阿里云百炼，请点击「阿里云百炼」预设将 Base URL 改为 https://dashscope.aliyuncs.com/compatible-mode/v1）'
+          : '';
+      throw new Error(
+        `网络请求失败 (${url}): ${causeCode || causeMsg}${extraHint}`
+      );
+    }
     throw err;
   } finally {
     clearTimeout(timer);

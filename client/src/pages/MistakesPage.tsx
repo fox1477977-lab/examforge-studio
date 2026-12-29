@@ -14,6 +14,7 @@ import {
   MagnifyingGlass,
 } from '@phosphor-icons/react';
 import { api } from '../api';
+import { ChoiceOptionsReview } from '../components/ChoiceOptionsReview';
 import { MathText } from '../components/MathText';
 import type { MistakeItem } from '../types';
 
@@ -326,6 +327,16 @@ export const MistakesPage: React.FC<MistakesPageProps> = ({
                       ))}
                     </div>
                   )}
+
+                  {(q.type === 'single_choice' || q.type === 'multi_choice') &&
+                    q.options &&
+                    q.options.length > 0 && (
+                      <ChoiceOptionsReview
+                        options={q.options}
+                        correctAnswer={q.answer}
+                        userAnswer={m.userAnswer}
+                      />
+                    )}
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
                     <div className="p-3 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)]">

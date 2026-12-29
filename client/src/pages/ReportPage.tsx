@@ -16,6 +16,7 @@ import {
   CaretLeft,
 } from '@phosphor-icons/react';
 import { api } from '../api';
+import { ChoiceOptionsReview } from '../components/ChoiceOptionsReview';
 import { MathText } from '../components/MathText';
 import type { Attempt, Exam, GradedQuestion } from '../types';
 
@@ -405,6 +406,17 @@ export const ReportPage: React.FC<ReportPageProps> = ({
                     ))}
                   </div>
                 )}
+
+                {/* Choice Options for Single/Multi Choice Review */}
+                {(fullQ.type === 'single_choice' || fullQ.type === 'multi_choice') &&
+                  fullQ.options &&
+                  fullQ.options.length > 0 && (
+                    <ChoiceOptionsReview
+                      options={fullQ.options}
+                      correctAnswer={fullQ.answer}
+                      userAnswer={g.userAnswer}
+                    />
+                  )}
 
                 {/* User Answer vs Standard Answer */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
