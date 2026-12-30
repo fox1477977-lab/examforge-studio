@@ -835,18 +835,23 @@ app.delete('/api/mistakes/:id', (req, res) => {
 app.get('/api/mistakes/export', (req, res) => {
   const format = req.query.format === 'json' ? 'json' : 'md';
   const subject = req.query.subject;
+  const notesOnly = req.query.notesOnly === '1';
   let list = listMistakes();
   if (subject === 'math' || subject === 'c') {
     list = list.filter((m) => m.question?.subject === subject);
   }
+  if (notesOnly) {
+    list = list.filter((m) => m.note && String(m.note).trim());
+  }
+  const baseName = notesOnly ? 'examforge-notes' : 'examforge-mistakes';
   if (format === 'json') {
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
-    res.setHeader('Content-Disposition', 'attachment; filename="examforge-mistakes.json"');
+    res.setHeader('Content-Disposition', `attachment; filename="${baseName}.json"`);
     return res.send(JSON.stringify(list, null, 2));
   }
   const md = exportMistakesMarkdown(list);
   res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
-  res.setHeader('Content-Disposition', 'attachment; filename="examforge-mistakes.md"');
+  res.setHeader('Content-Disposition', `attachment; filename="${baseName}.md"`);
   return res.send(md);
 });
 
