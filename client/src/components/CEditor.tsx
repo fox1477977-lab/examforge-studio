@@ -97,18 +97,23 @@ export const CEditor: React.FC<CEditorProps> = ({
 
   return (
     <div className="rounded-xl border border-[var(--border)] overflow-hidden bg-[var(--surface)]">
-      {/* Toolbar */}
+      {/* Hairline Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 bg-[var(--surface-subtle)] border-b border-[var(--border)]">
         <div className="flex items-center gap-2 text-xs font-mono text-[var(--fg-muted)]">
-          <span className="px-2 py-0.5 rounded bg-[var(--primary-soft)] text-[var(--primary)] font-semibold">
-            C99 (GCC/Clang)
+          <span className="inline-flex items-center gap-1.5 text-[var(--fg)] font-medium">
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-run)]" aria-hidden="true" />
+            main.c
           </span>
-          <span>main.c</span>
+          <span className="text-[var(--fg-subtle)]">·</span>
+          <span className="text-[var(--fg-subtle)]">C99</span>
           {hiddenTestCount > 0 && (
-            <span className="inline-flex items-center gap-1 text-[var(--fg-subtle)]">
-              <LockSimple size={13} aria-hidden="true" />
-              含 {hiddenTestCount} 组隐藏测例（交卷评测）
-            </span>
+            <>
+              <span className="text-[var(--fg-subtle)]">·</span>
+              <span className="inline-flex items-center gap-1 text-[var(--fg-subtle)]">
+                <LockSimple size={12} aria-hidden="true" />
+                含 {hiddenTestCount} 组隐藏测例
+              </span>
+            </>
           )}
         </div>
 
@@ -118,23 +123,23 @@ export const CEditor: React.FC<CEditorProps> = ({
               <button
                 type="button"
                 onClick={handleReset}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--surface-hover)] cursor-pointer transition-colors"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--surface-hover)] cursor-pointer transition-colors"
                 title="重置为初始代码模板"
               >
-                <ArrowCounterClockwise size={14} aria-hidden="true" />
-                重置模板
+                <ArrowCounterClockwise size={13} aria-hidden="true" />
+                重置
               </button>
             )}
             <button
               type="button"
               onClick={handleRunCustom}
               disabled={running || testing}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border-strong)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[var(--fg)] cursor-pointer disabled:opacity-50 transition-colors"
+              className="ef-btn-ghost inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium cursor-pointer disabled:opacity-50"
             >
               {running ? (
-                <SpinnerGap size={14} className="animate-spin" aria-hidden="true" />
+                <SpinnerGap size={13} className="animate-spin" aria-hidden="true" />
               ) : (
-                <Play size={14} weight="fill" aria-hidden="true" />
+                <Play size={13} weight="fill" aria-hidden="true" />
               )}
               编译运行
             </button>
@@ -143,12 +148,12 @@ export const CEditor: React.FC<CEditorProps> = ({
                 type="button"
                 onClick={handleRunSamples}
                 disabled={running || testing}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--accent-run)] hover:bg-[var(--accent-run-hover)] text-white cursor-pointer disabled:opacity-50 transition-colors"
+                className="ef-btn-primary inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium cursor-pointer disabled:opacity-50"
               >
                 {testing ? (
-                  <SpinnerGap size={14} className="animate-spin" aria-hidden="true" />
+                  <SpinnerGap size={13} className="animate-spin" aria-hidden="true" />
                 ) : (
-                  <Flask size={14} weight="fill" aria-hidden="true" />
+                  <Flask size={13} weight="fill" aria-hidden="true" />
                 )}
                 运行样例 ({testCases.length})
               </button>
@@ -180,23 +185,26 @@ export const CEditor: React.FC<CEditorProps> = ({
 
       {/* Console / Test Output Panel */}
       {!readOnly && (
-        <div className="bg-[var(--surface-subtle)]">
+        <div className="bg-[var(--surface-subtle)]/70">
           <div className="flex items-center justify-between px-3.5 border-b border-[var(--border)]">
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-4 -mb-px">
               <button
                 type="button"
                 onClick={() => setActiveTab('samples')}
-                className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium border-b-2 cursor-pointer transition-colors ${
+                className={`inline-flex items-center gap-1.5 py-2 text-xs border-b-2 cursor-pointer transition-colors bg-transparent ${
                   activeTab === 'samples'
-                    ? 'border-[var(--primary)] text-[var(--primary)]'
-                    : 'border-transparent text-[var(--fg-muted)] hover:text-[var(--fg)]'
+                    ? 'border-[var(--fg)] text-[var(--fg)] font-semibold'
+                    : 'border-transparent text-[var(--fg-muted)] hover:text-[var(--fg)] font-medium'
                 }`}
               >
-                <Flask size={14} aria-hidden="true" />
-                可见样例 ({testCases.length})
+                <Flask size={13} aria-hidden="true" />
+                <span>可见样例</span>
+                <span className="font-mono tabular-nums text-[11px] text-[var(--fg-subtle)]">
+                  {testCases.length}
+                </span>
                 {judgeResult && (
                   <span
-                    className={`ml-1 px-1.5 py-0.5 rounded text-[11px] font-mono ${
+                    className={`ml-0.5 px-1.5 py-0.5 rounded text-[11px] font-mono tabular-nums ${
                       judgeResult.allPassed
                         ? 'bg-[var(--accent-run-soft)] text-[var(--accent-run)]'
                         : 'bg-[var(--danger-soft)] text-[var(--danger)]'
@@ -209,26 +217,30 @@ export const CEditor: React.FC<CEditorProps> = ({
               <button
                 type="button"
                 onClick={() => setActiveTab('custom')}
-                className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium border-b-2 cursor-pointer transition-colors ${
+                className={`inline-flex items-center gap-1.5 py-2 text-xs border-b-2 cursor-pointer transition-colors bg-transparent ${
                   activeTab === 'custom'
-                    ? 'border-[var(--primary)] text-[var(--primary)]'
-                    : 'border-transparent text-[var(--fg-muted)] hover:text-[var(--fg)]'
+                    ? 'border-[var(--fg)] text-[var(--fg)] font-semibold'
+                    : 'border-transparent text-[var(--fg-muted)] hover:text-[var(--fg)] font-medium'
                 }`}
               >
-                <TerminalWindow size={14} aria-hidden="true" />
-                自定义调试终端
+                <TerminalWindow size={13} aria-hidden="true" />
+                <span>调试终端</span>
               </button>
             </div>
             {(runResult || judgeResult) && (
-              <div className="flex items-center gap-2 text-[11px] font-mono text-[var(--fg-subtle)]">
+              <div className="flex items-center gap-1.5 text-[11px] font-mono tabular-nums text-[var(--fg-subtle)]">
                 <Clock size={12} aria-hidden="true" />
-                编译 {activeTab === 'custom' ? runResult?.compileTimeMs ?? 0 : judgeResult?.compileTimeMs ?? 0}ms
+                编译{' '}
+                {activeTab === 'custom'
+                  ? (runResult?.compileTimeMs ?? 0)
+                  : (judgeResult?.compileTimeMs ?? 0)}
+                ms
               </div>
             )}
           </div>
 
           {errorMsg && (
-            <div className="m-3 p-3 rounded-lg bg-[var(--danger-soft)] border border-[var(--danger)]/30 text-xs text-[var(--danger)]">
+            <div className="m-3 p-3 rounded-lg bg-[var(--danger-soft)] border border-[var(--danger)]/25 text-xs text-[var(--danger)]">
               {errorMsg}
             </div>
           )}
@@ -236,7 +248,7 @@ export const CEditor: React.FC<CEditorProps> = ({
           {activeTab === 'custom' ? (
             <div className="p-3.5 grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-[var(--fg-muted)] mb-1.5">
+                <label className="block text-[11px] font-medium text-[var(--fg-subtle)] mb-1.5">
                   标准输入 (stdin)
                 </label>
                 <textarea
@@ -249,10 +261,10 @@ export const CEditor: React.FC<CEditorProps> = ({
               </div>
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-xs font-medium text-[var(--fg-muted)]">运行输出</span>
+                  <span className="text-[11px] font-medium text-[var(--fg-subtle)]">运行输出</span>
                   {runResult && (
                     <span
-                      className={`px-2 py-0.5 rounded border text-[11px] font-mono font-semibold ${statusPill(
+                      className={`px-2 py-0.5 rounded border text-[11px] font-mono tabular-nums font-medium ${statusPill(
                         runResult.status
                       )}`}
                     >
@@ -262,20 +274,26 @@ export const CEditor: React.FC<CEditorProps> = ({
                 </div>
                 <div className="min-h-[112px] max-h-[200px] overflow-auto rounded-lg p-2.5 bg-[var(--code-bg)] border border-[var(--border)] text-xs font-mono whitespace-pre-wrap">
                   {!runResult ? (
-                    <span className="text-[var(--fg-subtle)]">点击「编译运行」查看本地 C 编译器实时输出</span>
+                    <span className="text-[var(--fg-subtle)]">
+                      点击「编译运行」查看本地 C 编译器实时输出
+                    </span>
                   ) : !runResult.compiled ? (
                     <span className="text-[var(--danger)]">{runResult.compileError}</span>
                   ) : (
                     <>
                       {runResult.compileWarnings && (
                         <div className="mb-2 pb-2 border-b border-[var(--border)] text-[var(--warning)]">
-                          [编译警告]\n{runResult.compileWarnings}
+                          [编译警告]
+                          {'\n'}
+                          {runResult.compileWarnings}
                         </div>
                       )}
                       <div>{runResult.stdout || '(无标准输出)'}</div>
                       {runResult.stderr && (
                         <div className="mt-2 pt-2 border-t border-[var(--border)] text-[var(--danger)]">
-                          [stderr]\n{runResult.stderr}
+                          [stderr]
+                          {'\n'}
+                          {runResult.stderr}
                         </div>
                       )}
                     </>
@@ -286,21 +304,23 @@ export const CEditor: React.FC<CEditorProps> = ({
           ) : (
             <div className="p-3.5 space-y-2.5">
               {judgeResult && !judgeResult.compiled && (
-                <div className="p-3 rounded-lg bg-[var(--danger-soft)] border border-[var(--danger)]/30 text-xs font-mono whitespace-pre-wrap text-[var(--danger)]">
+                <div className="p-3 rounded-lg bg-[var(--danger-soft)] border border-[var(--danger)]/25 text-xs font-mono whitespace-pre-wrap text-[var(--danger)]">
                   <div className="font-semibold mb-1">编译错误 (CE)：</div>
                   {judgeResult.compileError}
                 </div>
               )}
 
               {judgeResult?.compileWarnings && (
-                <div className="p-2.5 rounded-lg bg-[var(--warning-soft)] border border-[var(--warning)]/30 text-xs font-mono whitespace-pre-wrap text-[var(--warning)]">
+                <div className="p-2.5 rounded-lg bg-[var(--warning-soft)] border border-[var(--warning)]/25 text-xs font-mono whitespace-pre-wrap text-[var(--warning)]">
                   <div className="font-semibold mb-0.5">编译警告：</div>
                   {judgeResult.compileWarnings}
                 </div>
               )}
 
               {testCases.length === 0 ? (
-                <p className="text-xs text-[var(--fg-subtle)]">本题未配置公开样例，请使用自定义调试终端测试。</p>
+                <p className="text-xs text-[var(--fg-subtle)] m-0">
+                  本题未配置公开样例，请使用调试终端测试。
+                </p>
               ) : (
                 <div className="space-y-2">
                   {testCases.map((tc) => {
@@ -314,16 +334,16 @@ export const CEditor: React.FC<CEditorProps> = ({
                           <span className="font-medium text-[var(--fg)]">{tc.name}</span>
                           {res ? (
                             <span
-                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded border font-mono font-semibold text-[11px] ${statusPill(
+                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded border font-mono tabular-nums font-medium text-[11px] ${statusPill(
                                 res.status
                               )}`}
                             >
                               {res.status === 'AC' ? (
-                                <CheckCircle size={13} weight="fill" aria-hidden="true" />
+                                <CheckCircle size={12} weight="fill" aria-hidden="true" />
                               ) : res.status === 'TLE' ? (
-                                <WarningCircle size={13} weight="fill" aria-hidden="true" />
+                                <WarningCircle size={12} weight="fill" aria-hidden="true" />
                               ) : (
-                                <XCircle size={13} weight="fill" aria-hidden="true" />
+                                <XCircle size={12} weight="fill" aria-hidden="true" />
                               )}
                               {res.status} · {res.runtimeMs}ms
                             </span>
@@ -347,7 +367,9 @@ export const CEditor: React.FC<CEditorProps> = ({
                           <div>
                             <div className="text-[11px] text-[var(--fg-subtle)] mb-1">你的输出</div>
                             <pre className="p-2 rounded bg-[var(--code-bg)] border border-[var(--border)] m-0 overflow-x-auto whitespace-pre-wrap">
-                              {res ? res.actualOutput || (res.stderr ? `[stderr] ${res.stderr}` : '(空)') : '—'}
+                              {res
+                                ? res.actualOutput || (res.stderr ? `[stderr] ${res.stderr}` : '(空)')
+                                : '—'}
                             </pre>
                           </div>
                         </div>

@@ -4,7 +4,6 @@ import {
   ArrowsClockwise,
   CheckCircle,
   WarningCircle,
-  CloudArrowDown,
   SpinnerGap,
   ArrowSquareOut,
   ShieldCheck,
@@ -52,9 +51,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
           setJob(res.job);
         }
       })
-      .catch(() => {
-        // ignore fetch error
-      });
+      .catch(() => {});
     return () => {
       active = false;
     };
@@ -75,9 +72,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
             }
           }
         })
-        .catch(() => {
-          // ignore transient poll errors
-        });
+        .catch(() => {});
     }, 800);
     return () => window.clearInterval(timer);
   }, [open, job?.status, onRecheck]);
@@ -162,107 +157,122 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm">
       <div
         role="dialog"
         aria-modal="true"
         aria-label="程序更新同步状态"
         className="ef-card w-full max-w-lg rounded-2xl overflow-hidden flex flex-col max-h-[90vh]"
       >
+        {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--border)]">
-          <div className="flex items-center gap-2.5">
-            <CloudArrowDown size={20} className="text-[var(--primary)]" aria-hidden="true" />
-            <h2 className="text-base font-semibold m-0">程序更新同步状态</h2>
+          <div>
+            <h2 className="font-editorial text-lg font-semibold m-0 text-[var(--fg)]">程序更新</h2>
+            <p className="text-xs text-[var(--fg-muted)] m-0 mt-0.5">
+              检查 GitHub 最新版本并支持自动安全更新
+            </p>
           </div>
           <button
             type="button"
             onClick={onClose}
             disabled={restarting}
             aria-label="关闭"
-            className="p-1.5 rounded-lg text-[var(--fg-muted)] hover:bg-[var(--surface-hover)] cursor-pointer disabled:opacity-50"
+            className="w-8 h-8 inline-flex items-center justify-center rounded-lg text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--surface-subtle)] cursor-pointer disabled:opacity-50 transition-colors"
           >
-            <X size={18} />
+            <X size={16} />
           </button>
         </div>
 
-        <div className="p-6 overflow-y-auto space-y-4">
+        {/* Body */}
+        <div className="p-6 overflow-y-auto space-y-5">
           {!status ? (
             <div className="flex items-center gap-2 text-sm text-[var(--fg-muted)]">
-              <SpinnerGap size={16} className="animate-spin" aria-hidden="true" />
+              <SpinnerGap size={15} className="animate-spin" aria-hidden="true" />
               正在检查 GitHub 最新版本...
             </div>
           ) : (
             <>
-              <div
-                className={`flex items-start gap-2.5 rounded-xl px-4 py-3 text-sm ${
-                  failed
-                    ? 'bg-[var(--warning-soft)] text-[var(--warning)]'
-                    : hasUpdate
-                      ? 'bg-[var(--primary-soft)] text-[var(--primary)]'
-                      : 'bg-[var(--accent-run-soft)] text-[var(--accent-run)]'
-                }`}
-              >
-                {failed ? (
-                  <WarningCircle size={18} weight="fill" className="mt-0.5 shrink-0" aria-hidden="true" />
-                ) : hasUpdate ? (
-                  <CloudArrowDown size={18} weight="fill" className="mt-0.5 shrink-0" aria-hidden="true" />
-                ) : (
-                  <CheckCircle size={18} weight="fill" className="mt-0.5 shrink-0" aria-hidden="true" />
-                )}
-                <div className="font-medium">
-                  {failed
-                    ? '暂时无法检查更新'
-                    : hasUpdate
-                      ? `发现新版本 v${status.latestVersion}，支持一键自动更新`
-                      : '已是最新版本'}
+              {/* Quiet Status Row */}
+              <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-3 flex items-start gap-2.5 text-sm">
+                <span
+                  className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${
+                    failed
+                      ? 'bg-[var(--warning)]'
+                      : hasUpdate
+                        ? 'bg-[var(--seal-dot)]'
+                        : 'bg-[var(--accent-run)]'
+                  }`}
+                  aria-hidden="true"
+                />
+                <div className="min-w-0">
+                  <div className="font-medium text-[var(--fg)]">
+                    {failed
+                      ? '暂时无法检查更新'
+                      : hasUpdate
+                        ? `发现新版本 v${status.latestVersion}，支持一键自动更新`
+                        : `当前已是最新版本 (v${status.currentVersion})`}
+                  </div>
                   {failed && (
-                    <div className="mt-1 text-xs font-normal opacity-90 break-words">
-                      {status.error}（可稍后重试，或检查网络 / 代理；不影响正常使用）
+                    <div className="mt-1 text-xs text-[var(--fg-muted)] break-words">
+                      {status.error}（可稍后重试，不影响正常使用）
                     </div>
                   )}
                 </div>
               </div>
 
-              <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm m-0 pb-1">
-                <dt className="text-[var(--fg-muted)]">当前版本</dt>
-                <dd className="m-0 font-mono">
-                  v{status.currentVersion}
-                  {status.currentBuild && ` · ${status.currentBuild}`}
-                  {status.localCommit && ` · ${short(status.localCommit)}`}
-                </dd>
-                <dt className="text-[var(--fg-muted)]">最新版本</dt>
-                <dd className="m-0 font-mono">
-                  {status.ok
-                    ? `v${status.latestVersion}${status.latestBuild ? ` · ${status.latestBuild}` : ''}${
-                        status.remoteCommit ? ` · ${short(status.remoteCommit)}` : ''
-                      }`
-                    : '—'}
-                </dd>
-                <dt className="text-[var(--fg-muted)]">同步源</dt>
-                <dd className="m-0 font-mono">
-                  {status.repo}@{status.branch}
-                </dd>
-                <dt className="text-[var(--fg-muted)]">安装方式</dt>
-                <dd className="m-0">
-                  {status.updateMode === 'git' ? 'Git 克隆（支持快进拉取）' : 'ZIP 下载（支持免 Git 镜像更新）'}
-                </dd>
+              {/* Hairline Metadata List */}
+              <dl className="divide-y divide-[var(--border)] border-y border-[var(--border)] text-xs m-0">
+                <div className="py-2.5 flex items-center justify-between gap-4">
+                  <dt className="text-[var(--fg-subtle)]">当前版本</dt>
+                  <dd className="m-0 font-mono tabular-nums text-[var(--fg)]">
+                    v{status.currentVersion}
+                    {status.currentBuild && ` · ${status.currentBuild}`}
+                    {status.localCommit && ` · ${short(status.localCommit)}`}
+                  </dd>
+                </div>
+                <div className="py-2.5 flex items-center justify-between gap-4">
+                  <dt className="text-[var(--fg-subtle)]">最新版本</dt>
+                  <dd className="m-0 font-mono tabular-nums text-[var(--fg)]">
+                    {status.ok
+                      ? `v${status.latestVersion}${status.latestBuild ? ` · ${status.latestBuild}` : ''}${
+                          status.remoteCommit ? ` · ${short(status.remoteCommit)}` : ''
+                        }`
+                      : '—'}
+                  </dd>
+                </div>
+                <div className="py-2.5 flex items-center justify-between gap-4">
+                  <dt className="text-[var(--fg-subtle)]">同步源</dt>
+                  <dd className="m-0 font-mono text-[var(--fg-muted)]">
+                    {status.repo}@{status.branch}
+                  </dd>
+                </div>
+                <div className="py-2.5 flex items-center justify-between gap-4">
+                  <dt className="text-[var(--fg-subtle)]">安装方式</dt>
+                  <dd className="m-0 text-[var(--fg-muted)]">
+                    {status.updateMode === 'git'
+                      ? 'Git 克隆（支持快进拉取）'
+                      : 'ZIP 下载（免 Git 镜像更新）'}
+                  </dd>
+                </div>
               </dl>
 
               {inExam && hasUpdate && !isUpdating && !updateSucceeded && (
-                <div className="flex items-start gap-2 rounded-xl border border-[var(--warning)]/40 bg-[var(--warning-soft)] px-3.5 py-2.5 text-xs text-[var(--warning)]">
-                  <WarningCircle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
-                  <span>当前正在答题中，建议先保存草稿或交卷后再执行更新，避免刷新页面中断作答。</span>
+                <div className="flex items-start gap-2 rounded-xl border border-[var(--warning)]/35 bg-[var(--warning-soft)] px-3.5 py-2.5 text-xs text-[var(--warning)]">
+                  <WarningCircle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
+                  <span>当前正在答题中，建议先保存草稿或交卷后再执行更新。</span>
                 </div>
               )}
 
               {/* One-click auto-update panel */}
               {(hasUpdate || job) && (
-                <section className="rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-4 space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5 text-xs text-[var(--fg-muted)]">
-                      <ShieldCheck size={15} className="text-[var(--accent-run)] shrink-0" aria-hidden="true" />
-                      <span>自动保护个人 API Key、作答记录与错题本</span>
-                    </div>
+                <section className="rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)]/70 p-4 space-y-3">
+                  <div className="flex items-center gap-1.5 text-xs text-[var(--fg-muted)]">
+                    <ShieldCheck
+                      size={14}
+                      className="text-[var(--accent-run)] shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span>自动保护个人 API Key、作答记录与错题本</span>
                   </div>
 
                   {job && (
@@ -270,27 +280,39 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
                       <div className="flex items-center justify-between text-xs">
                         <span className="font-medium text-[var(--fg)] flex items-center gap-1.5">
                           {job.status === 'running' && (
-                            <SpinnerGap size={14} className="animate-spin text-[var(--primary)]" aria-hidden="true" />
+                            <SpinnerGap size={13} className="animate-spin" aria-hidden="true" />
                           )}
                           {job.status === 'success' && (
-                            <CheckCircle size={14} weight="fill" className="text-[var(--accent-run)]" aria-hidden="true" />
+                            <CheckCircle
+                              size={13}
+                              weight="fill"
+                              className="text-[var(--accent-run)]"
+                              aria-hidden="true"
+                            />
                           )}
                           {job.status === 'error' && (
-                            <WarningCircle size={14} weight="fill" className="text-[var(--danger)]" aria-hidden="true" />
+                            <WarningCircle
+                              size={13}
+                              weight="fill"
+                              className="text-[var(--danger)]"
+                              aria-hidden="true"
+                            />
                           )}
                           {job.step}
                         </span>
-                        <span className="font-mono text-[var(--fg-subtle)]">{job.progress}%</span>
+                        <span className="font-mono tabular-nums text-[var(--fg-subtle)]">
+                          {job.progress}%
+                        </span>
                       </div>
 
-                      <div className="w-full h-1.5 rounded-full bg-[var(--border)] overflow-hidden">
+                      <div className="w-full h-1 rounded-full bg-[var(--border)] overflow-hidden">
                         <div
                           className={`h-full transition-all duration-300 ${
                             job.status === 'error'
                               ? 'bg-[var(--danger)]'
                               : job.status === 'success'
                                 ? 'bg-[var(--accent-run)]'
-                                : 'bg-[var(--primary)]'
+                                : 'bg-[var(--fg)]'
                           }`}
                           style={{ width: `${job.progress}%` }}
                         />
@@ -327,12 +349,12 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
                         type="button"
                         onClick={() => void handleStartUpdate()}
                         disabled={isUpdating || restarting}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium bg-[var(--primary)] text-white hover:opacity-95 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                        className="ef-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium cursor-pointer disabled:opacity-50"
                       >
                         {isUpdating ? (
-                          <SpinnerGap size={15} className="animate-spin" aria-hidden="true" />
+                          <SpinnerGap size={14} className="animate-spin" aria-hidden="true" />
                         ) : (
-                          <DownloadSimple size={15} weight="bold" aria-hidden="true" />
+                          <DownloadSimple size={14} weight="bold" aria-hidden="true" />
                         )}
                         {isUpdating ? '正在更新中...' : `一键更新到 v${status.latestVersion}`}
                       </button>
@@ -343,12 +365,12 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
                         type="button"
                         onClick={() => void handleRestartAndReload()}
                         disabled={restarting}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium bg-[var(--accent-run)] text-white hover:opacity-95 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                        className="ef-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium cursor-pointer disabled:opacity-50"
                       >
                         {restarting ? (
-                          <SpinnerGap size={15} className="animate-spin" aria-hidden="true" />
+                          <SpinnerGap size={14} className="animate-spin" aria-hidden="true" />
                         ) : (
-                          <Power size={15} weight="bold" aria-hidden="true" />
+                          <Power size={14} weight="bold" aria-hidden="true" />
                         )}
                         {restarting ? '正在重启服务并刷新...' : '重启服务并刷新页面'}
                       </button>
@@ -358,9 +380,9 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
                       <button
                         type="button"
                         onClick={() => window.location.reload()}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium bg-[var(--accent-run)] text-white hover:opacity-95 cursor-pointer"
+                        className="ef-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium cursor-pointer"
                       >
-                        <ArrowsClockwise size={15} weight="bold" aria-hidden="true" />
+                        <ArrowsClockwise size={14} weight="bold" aria-hidden="true" />
                         立即刷新页面
                       </button>
                     )}
@@ -370,7 +392,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
                         type="button"
                         onClick={() => void handleStartUpdate()}
                         disabled={isUpdating}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] hover:bg-[var(--surface-hover)] cursor-pointer"
+                        className="ef-btn-ghost inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer"
                       >
                         重试更新
                       </button>
@@ -379,20 +401,23 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
 
                   {updateSucceeded && job.needsRestart && (
                     <p className="m-0 text-[11px] text-[var(--fg-subtle)]">
-                      提示：点击上方按钮会自动重启后台服务并刷新页面；你也可以手动关闭终端窗口后重新双击 start.bat。
+                      提示：点击上方按钮会自动重启后台服务并刷新页面；也可手动重新双击 start.bat。
                     </p>
                   )}
                 </section>
               )}
 
+              {/* Changelog */}
               {status.changelog.length > 0 && (
-                <section className="pt-2 border-t border-[var(--border)]">
-                  <h3 className="text-sm font-semibold m-0 mb-1.5">
+                <section className="space-y-2">
+                  <h3 className="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--fg-subtle)] m-0">
                     {hasUpdate ? '新版本更新内容' : '当前版本更新内容'}
                   </h3>
-                  <ul className="m-0 pl-5 text-sm text-[var(--fg-muted)] space-y-1 list-disc">
+                  <ul className="m-0 pl-4 text-xs sm:text-sm text-[var(--fg-muted)] space-y-1.5 list-disc">
                     {status.changelog.map((line) => (
-                      <li key={line}>{line}</li>
+                      <li key={line} className="leading-relaxed">
+                        {line}
+                      </li>
                     ))}
                   </ul>
                 </section>
@@ -403,7 +428,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setShowManual((v) => !v)}
-                    className="text-xs text-[var(--fg-subtle)] hover:text-[var(--fg)] underline cursor-pointer bg-transparent border-0 p-0"
+                    className="text-xs text-[var(--fg-subtle)] hover:text-[var(--fg)] underline underline-offset-4 cursor-pointer bg-transparent border-0 p-0"
                   >
                     {showManual ? '收起手动更新步骤' : '查看手动更新步骤（备用）'}
                   </button>
@@ -420,14 +445,19 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
           )}
         </div>
 
-        <div className="flex items-center justify-between gap-2 px-6 py-3 border-t border-[var(--border)]">
+        {/* Footer */}
+        <div className="flex items-center justify-between gap-2 px-6 py-3.5 border-t border-[var(--border)] bg-[var(--surface-subtle)]/70">
           <button
             type="button"
             onClick={onRecheck}
             disabled={checking || isUpdating || restarting}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium border border-[var(--border)] hover:bg-[var(--surface-hover)] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+            className="ef-btn-ghost inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium cursor-pointer disabled:opacity-50"
           >
-            <ArrowsClockwise size={15} className={checking ? 'animate-spin' : ''} aria-hidden="true" />
+            <ArrowsClockwise
+              size={14}
+              className={checking ? 'animate-spin' : ''}
+              aria-hidden="true"
+            />
             重新检查
           </button>
           <div className="flex items-center gap-2">
@@ -436,17 +466,17 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
                 href={repoUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-[var(--primary)] hover:bg-[var(--primary-soft)]"
+                className="ef-btn-ghost inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium no-underline"
               >
-                <ArrowSquareOut size={15} aria-hidden="true" />
-                打开 GitHub
+                <ArrowSquareOut size={14} aria-hidden="true" />
+                GitHub
               </a>
             )}
             <button
               type="button"
               onClick={onClose}
               disabled={restarting}
-              className="px-3 py-1.5 rounded-lg text-sm font-medium bg-[var(--primary)] text-white cursor-pointer disabled:opacity-60"
+              className="ef-btn-primary px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium cursor-pointer disabled:opacity-50"
             >
               关闭
             </button>

@@ -1,16 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import {
   X,
-  Key,
-  Cpu,
   CheckCircle,
   WarningCircle,
   SpinnerGap,
   PlugsConnected,
   Eye,
   EyeSlash,
-  Image as ImageIcon,
-  CloudArrowDown,
+  CaretDown,
+  CaretUp,
 } from '@phosphor-icons/react';
 import { api } from '../api';
 import type { CompilerInfo, PublicConfig } from '../types';
@@ -125,7 +123,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       });
       setTestStatus({
         ok: true,
-        msg: `连接成功！模型 ${res.model}，延迟 ${res.latencyMs}ms`,
+        msg: `连接成功 · ${res.model} (${res.latencyMs}ms)`,
       });
     } catch (err) {
       setTestStatus({
@@ -156,304 +154,305 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm">
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="AI 阅卷接口与 C 编译环境设置"
+        aria-label="设置"
         className="ef-card w-full max-w-2xl rounded-2xl overflow-hidden flex flex-col max-h-[90vh]"
       >
+        {/* Modal Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--border)]">
-          <div className="flex items-center gap-2.5">
-            <Key size={20} className="text-[var(--primary)]" aria-hidden="true" />
-            <div>
-              <h2 className="text-base font-semibold m-0">AI 阅卷接口与 C 编译环境设置</h2>
-              <p className="text-xs text-[var(--fg-muted)] m-0">
-                预留 DeepSeek OpenAI 兼容接口，密钥仅保存在你本机服务端
-              </p>
-            </div>
+          <div>
+            <h2 className="font-editorial text-lg font-semibold m-0 text-[var(--fg)]">设置</h2>
+            <p className="text-xs text-[var(--fg-muted)] m-0 mt-0.5">
+              AI 阅卷接口、本地 C99 编译环境与云端题库同步源（密钥仅存本机）
+            </p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="关闭设置"
-            className="p-1.5 rounded-lg text-[var(--fg-muted)] hover:bg-[var(--surface-hover)] cursor-pointer"
+            className="w-8 h-8 inline-flex items-center justify-center rounded-lg text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--surface-subtle)] cursor-pointer transition-colors"
           >
-            <X size={18} />
+            <X size={16} />
           </button>
         </div>
 
-        <div className="p-6 overflow-y-auto space-y-5">
-          {/* DeepSeek API Section */}
-          <section className="space-y-3.5">
+        {/* Scrollable Preference Groups */}
+        <div className="p-6 overflow-y-auto space-y-6">
+          {/* Group 1: AI Grading API */}
+          <section className="space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold m-0">AI 阅卷与变式命题 API（OpenAI 兼容）</h3>
-              <span
-                className={`text-xs px-2 py-0.5 rounded-full font-medium ${
-                  config?.hasApiKey
-                    ? 'bg-[var(--accent-run-soft)] text-[var(--accent-run)]'
-                    : 'bg-[var(--warning-soft)] text-[var(--warning)]'
-                }`}
-              >
+              <h3 className="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--fg-subtle)] m-0">
+                AI 阅卷与变式命题接口
+              </h3>
+              <span className="inline-flex items-center gap-1.5 text-xs text-[var(--fg-muted)]">
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    config?.hasApiKey ? 'bg-[var(--accent-run)]' : 'bg-[var(--warning)]'
+                  }`}
+                  aria-hidden="true"
+                />
                 {config?.hasApiKey ? '已配置密钥' : '未配置密钥（离线模式）'}
               </span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-1.5 text-xs">
-              <span className="text-[var(--fg-muted)]">一键填入预设：</span>
-              <button
-                type="button"
-                onClick={() => applyPreset('bailian')}
-                className="px-2.5 py-1 rounded-lg border border-[var(--primary)]/40 bg-[var(--primary-soft)] text-[var(--primary)] font-medium hover:opacity-90 cursor-pointer"
-              >
-                阿里云百炼
-              </button>
-              <button
-                type="button"
-                onClick={() => applyPreset('deepseek')}
-                className="px-2.5 py-1 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--fg)] font-medium cursor-pointer"
-              >
-                DeepSeek 官方
-              </button>
-              <button
-                type="button"
-                onClick={() => applyPreset('ollama')}
-                className="px-2.5 py-1 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--fg)] font-medium cursor-pointer"
-              >
-                本地 Ollama
-              </button>
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-[var(--fg-muted)] mb-1">
-                DeepSeek API Key
-              </label>
-              <div className="relative flex items-center">
-                <input
-                  type={showKey ? 'text' : 'password'}
-                  value={apiKey}
-                  onChange={(e) => setApiKey(e.target.value)}
-                  placeholder="sk-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-                  className="ef-input w-full rounded-lg px-3 py-2 pr-10 text-sm font-mono"
-                />
+            <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)]/55 p-4 space-y-4">
+              <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                <span className="text-[var(--fg-subtle)] mr-1">快捷预设</span>
                 <button
                   type="button"
-                  onClick={() => setShowKey((v) => !v)}
-                  aria-label={showKey ? '隐藏密钥' : '显示密钥'}
-                  className="absolute right-2.5 p-1 text-[var(--fg-muted)] hover:text-[var(--fg)] cursor-pointer"
+                  onClick={() => applyPreset('bailian')}
+                  className="ef-btn-ghost px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer"
                 >
-                  {showKey ? <EyeSlash size={16} /> : <Eye size={16} />}
+                  阿里云百炼
+                </button>
+                <button
+                  type="button"
+                  onClick={() => applyPreset('deepseek')}
+                  className="ef-btn-ghost px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer"
+                >
+                  DeepSeek 官方
+                </button>
+                <button
+                  type="button"
+                  onClick={() => applyPreset('ollama')}
+                  className="ef-btn-ghost px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer"
+                >
+                  本地 Ollama
                 </button>
               </div>
-              <p className="text-[11px] text-[var(--fg-subtle)] mt-1">
-                支持 DeepSeek 官方 Key，或任意兼容 OpenAI Chat Completions 协议的中转/本地服务。
-              </p>
-            </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-[var(--fg-muted)] mb-1">
-                  API Base URL
+                <label className="block text-[11px] font-medium text-[var(--fg-muted)] mb-1">
+                  API Key
                 </label>
-                <input
-                  type="text"
-                  value={baseUrl}
-                  onChange={(e) => setBaseUrl(e.target.value)}
-                  placeholder="https://api.deepseek.com"
-                  className="ef-input w-full rounded-lg px-3 py-2 text-sm font-mono"
-                />
+                <div className="relative flex items-center">
+                  <input
+                    type={showKey ? 'text' : 'password'}
+                    value={apiKey}
+                    onChange={(e) => setApiKey(e.target.value)}
+                    placeholder="sk-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                    className="ef-input w-full rounded-lg px-3 py-2 pr-10 text-xs sm:text-sm font-mono"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowKey((v) => !v)}
+                    aria-label={showKey ? '隐藏密钥' : '显示密钥'}
+                    className="absolute right-2.5 p-1 text-[var(--fg-muted)] hover:text-[var(--fg)] cursor-pointer bg-transparent border-0"
+                  >
+                    {showKey ? <EyeSlash size={15} /> : <Eye size={15} />}
+                  </button>
+                </div>
+                <p className="text-[11px] text-[var(--fg-subtle)] mt-1 mb-0">
+                  支持 DeepSeek 官方 Key 或任意兼容 OpenAI Chat Completions 协议的服务。
+                </p>
               </div>
-              <div>
-                <label className="block text-xs font-medium text-[var(--fg-muted)] mb-1">
-                  默认阅卷模型
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] font-medium text-[var(--fg-muted)] mb-1">
+                    API Base URL
+                  </label>
+                  <input
+                    type="text"
+                    value={baseUrl}
+                    onChange={(e) => setBaseUrl(e.target.value)}
+                    placeholder="https://api.deepseek.com"
+                    className="ef-input w-full rounded-lg px-3 py-1.5 text-xs sm:text-sm font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-medium text-[var(--fg-muted)] mb-1">
+                    默认阅卷模型
+                  </label>
+                  <input
+                    type="text"
+                    list="deepseek-models"
+                    value={model}
+                    onChange={(e) => setModel(e.target.value)}
+                    placeholder="deepseek-chat"
+                    className="ef-input w-full rounded-lg px-3 py-1.5 text-xs sm:text-sm font-mono"
+                  />
+                  <datalist id="deepseek-models">
+                    <option value="deepseek-v3" />
+                    <option value="deepseek-r1" />
+                    <option value="qwen-plus" />
+                    <option value="qwen-max" />
+                    <option value="deepseek-chat" />
+                    <option value="deepseek-reasoner" />
+                  </datalist>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center pt-1 border-t border-[var(--border)]">
+                <label className="flex items-center gap-2 text-xs text-[var(--fg)] cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={useReasonerForMath}
+                    onChange={(e) => setUseReasonerForMath(e.target.checked)}
+                    className="accent-[var(--fg)] w-3.5 h-3.5 rounded"
+                  />
+                  数学解答题优先使用推理模型
                 </label>
-                <input
-                  type="text"
-                  list="deepseek-models"
-                  value={model}
-                  onChange={(e) => setModel(e.target.value)}
-                  placeholder="deepseek-chat"
-                  className="ef-input w-full rounded-lg px-3 py-2 text-sm font-mono"
-                />
-                <datalist id="deepseek-models">
-                  <option value="deepseek-v3" />
-                  <option value="deepseek-r1" />
-                  <option value="qwen-plus" />
-                  <option value="qwen-max" />
-                  <option value="deepseek-chat" />
-                  <option value="deepseek-reasoner" />
-                </datalist>
+                <div className="flex items-center gap-2">
+                  <label className="text-[11px] text-[var(--fg-subtle)] shrink-0">推理模型名</label>
+                  <input
+                    type="text"
+                    value={reasonerModel}
+                    onChange={(e) => setReasonerModel(e.target.value)}
+                    className="ef-input w-full rounded-lg px-2.5 py-1.5 text-xs font-mono"
+                  />
+                </div>
               </div>
-            </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
-              <label className="flex items-center gap-2 text-xs text-[var(--fg)] cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={useReasonerForMath}
-                  onChange={(e) => setUseReasonerForMath(e.target.checked)}
-                  className="accent-[var(--primary)] w-4 h-4 rounded"
-                />
-                数学解答/证明题优先使用推理模型（{reasonerModel || 'deepseek-reasoner'}）
-              </label>
-              <div className="flex items-center gap-2">
-                <label className="text-xs text-[var(--fg-muted)] shrink-0">推理模型名</label>
-                <input
-                  type="text"
-                  value={reasonerModel}
-                  onChange={(e) => setReasonerModel(e.target.value)}
-                  className="ef-input w-full rounded-lg px-2.5 py-1.5 text-xs font-mono"
-                />
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <button
-                type="button"
-                onClick={handleTest}
-                disabled={testing}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border-strong)] hover:bg-[var(--surface-hover)] cursor-pointer disabled:opacity-50"
-              >
-                {testing ? (
-                  <SpinnerGap size={14} className="animate-spin" aria-hidden="true" />
-                ) : (
-                  <PlugsConnected size={14} aria-hidden="true" />
-                )}
-                测试 API 连通性
-              </button>
-              {testStatus && (
-                <span
-                  className={`inline-flex items-center gap-1 text-xs ${
-                    testStatus.ok ? 'text-[var(--accent-run)]' : 'text-[var(--danger)]'
-                  }`}
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={handleTest}
+                  disabled={testing}
+                  className="ef-btn-ghost inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer disabled:opacity-50"
                 >
-                  {testStatus.ok ? (
-                    <CheckCircle size={15} weight="fill" aria-hidden="true" />
+                  {testing ? (
+                    <SpinnerGap size={13} className="animate-spin" aria-hidden="true" />
                   ) : (
-                    <WarningCircle size={15} weight="fill" aria-hidden="true" />
+                    <PlugsConnected size={13} aria-hidden="true" />
                   )}
-                  {testStatus.msg}
-                </span>
-              )}
+                  测试连通性
+                </button>
+                {testStatus && (
+                  <span
+                    className={`inline-flex items-center gap-1.5 text-xs ${
+                      testStatus.ok ? 'text-[var(--accent-run)]' : 'text-[var(--danger)]'
+                    }`}
+                  >
+                    {testStatus.ok ? (
+                      <CheckCircle size={14} weight="fill" aria-hidden="true" />
+                    ) : (
+                      <WarningCircle size={14} weight="fill" aria-hidden="true" />
+                    )}
+                    {testStatus.msg}
+                  </span>
+                )}
+              </div>
             </div>
           </section>
 
-          <hr className="border-[var(--border)]" />
-
-          {/* C Compiler Environment */}
+          {/* Group 2: Local C Compiler */}
           <section className="space-y-3">
-            <div className="flex items-center gap-2">
-              <Cpu size={17} className="text-[var(--accent-run)]" aria-hidden="true" />
-              <h3 className="text-sm font-semibold m-0">本地 C 语言编译与沙箱运行环境</h3>
-            </div>
-            <div className="p-3.5 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)] text-xs space-y-1.5">
-              <div className="flex items-center justify-between">
-                <span className="font-medium text-[var(--fg)]">
-                  {compiler?.name || '正在检测...'}
-                </span>
-                <span
-                  className={`px-2 py-0.5 rounded-full font-mono text-[11px] ${
-                    compiler?.available
-                      ? 'bg-[var(--accent-run-soft)] text-[var(--accent-run)]'
-                      : 'bg-[var(--danger-soft)] text-[var(--danger)]'
-                  }`}
-                >
+            <h3 className="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--fg-subtle)] m-0">
+              本地 C 语言编译与沙箱环境
+            </h3>
+
+            <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)]/55 p-4 space-y-3.5">
+              <div className="flex items-start justify-between gap-3 pb-3 border-b border-[var(--border)] text-xs">
+                <div className="space-y-1 min-w-0">
+                  <div className="font-medium text-[var(--fg)]">
+                    {compiler?.name || '正在检测...'}
+                  </div>
+                  <div className="font-mono text-[11px] text-[var(--fg-subtle)] break-all">
+                    {compiler?.version || '—'}
+                  </div>
+                </div>
+                <span className="inline-flex items-center gap-1.5 font-mono text-[11px] shrink-0 text-[var(--fg-muted)]">
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full ${
+                      compiler?.available ? 'bg-[var(--accent-run)]' : 'bg-[var(--danger)]'
+                    }`}
+                    aria-hidden="true"
+                  />
                   {compiler?.available ? 'READY' : 'UNAVAILABLE'}
                 </span>
               </div>
-              <div className="font-mono text-[11px] text-[var(--fg-muted)] break-all">
-                {compiler?.version}
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-medium text-[var(--fg-muted)] mb-1">
-                  C 语言标准
-                </label>
-                <select
-                  value={cStd}
-                  onChange={(e) => setCStd(e.target.value)}
-                  className="ef-input w-full rounded-lg px-3 py-1.5 text-sm font-mono"
-                >
-                  <option value="c99">C99 (-std=c99，默认)</option>
-                  <option value="c11">C11 (-std=c11)</option>
-                  <option value="c17">C17 (-std=c17)</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-[var(--fg-muted)] mb-1">
-                  单测试点超时限制 (ms)
-                </label>
-                <input
-                  type="number"
-                  min={500}
-                  max={15000}
-                  step={500}
-                  value={cTimeoutMs}
-                  onChange={(e) => setCTimeoutMs(Number(e.target.value))}
-                  className="ef-input w-full rounded-lg px-3 py-1.5 text-sm font-mono"
-                />
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] font-medium text-[var(--fg-muted)] mb-1">
+                    C 语言标准
+                  </label>
+                  <select
+                    value={cStd}
+                    onChange={(e) => setCStd(e.target.value)}
+                    className="ef-input w-full rounded-lg px-3 py-1.5 text-xs sm:text-sm font-mono"
+                  >
+                    <option value="c99">C99 (-std=c99，默认)</option>
+                    <option value="c11">C11 (-std=c11)</option>
+                    <option value="c17">C17 (-std=c17)</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-medium text-[var(--fg-muted)] mb-1">
+                    单测试点超时限制 (ms)
+                  </label>
+                  <input
+                    type="number"
+                    min={500}
+                    max={15000}
+                    step={500}
+                    value={cTimeoutMs}
+                    onChange={(e) => setCTimeoutMs(Number(e.target.value))}
+                    className="ef-input w-full rounded-lg px-3 py-1.5 text-xs sm:text-sm font-mono tabular-nums"
+                  />
+                </div>
               </div>
             </div>
           </section>
 
-          <hr className="border-[var(--border)]" />
-
-          {/* GitHub Exam Bank Sync Source */}
-          <section className="space-y-2.5">
-            <div className="flex items-center gap-2">
-              <CloudArrowDown size={17} className="text-[var(--primary)]" aria-hidden="true" />
-              <h3 className="text-sm font-semibold m-0">GitHub 云端题库同步源</h3>
-            </div>
-            <p className="text-[11px] text-[var(--fg-muted)] m-0">
-              在试卷库点击「一键同步最新题库」时，将自动从该公开仓库拉取 <code className="font-mono">data/exams/</code> 与 <code className="font-mono">data/assets/</code>，无需安装 Git，也不会覆盖你的 API Key、作答记录与错题本。
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-[1fr_140px] gap-2.5">
-              <div>
-                <label className="block text-xs font-medium text-[var(--fg-muted)] mb-1">
-                  仓库地址（owner/repo 或完整 URL）
-                </label>
-                <input
-                  type="text"
-                  value={syncRepo}
-                  onChange={(e) => setSyncRepo(e.target.value)}
-                  placeholder="fox1477977-lab/examforge-studio"
-                  className="ef-input w-full rounded-lg px-3 py-1.5 text-xs font-mono"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-[var(--fg-muted)] mb-1">
-                  分支名
-                </label>
-                <input
-                  type="text"
-                  value={syncBranch}
-                  onChange={(e) => setSyncBranch(e.target.value)}
-                  placeholder="main"
-                  className="ef-input w-full rounded-lg px-3 py-1.5 text-xs font-mono"
-                />
+          {/* Group 3: GitHub Exam Bank Sync */}
+          <section className="space-y-3">
+            <h3 className="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--fg-subtle)] m-0">
+              GitHub 云端题库同步源
+            </h3>
+            <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)]/55 p-4 space-y-3">
+              <p className="text-[11px] text-[var(--fg-muted)] m-0 leading-relaxed">
+                同步题库时将从该公开仓库拉取 <code className="font-mono">data/exams/</code> 与{' '}
+                <code className="font-mono">data/assets/</code>，自动保护本机 API Key、作答记录与错题本。
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-[1fr_130px] gap-2.5">
+                <div>
+                  <label className="block text-[11px] font-medium text-[var(--fg-muted)] mb-1">
+                    仓库地址（owner/repo）
+                  </label>
+                  <input
+                    type="text"
+                    value={syncRepo}
+                    onChange={(e) => setSyncRepo(e.target.value)}
+                    placeholder="fox1477977-lab/examforge-studio"
+                    className="ef-input w-full rounded-lg px-3 py-1.5 text-xs font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-medium text-[var(--fg-muted)] mb-1">
+                    分支名
+                  </label>
+                  <input
+                    type="text"
+                    value={syncBranch}
+                    onChange={(e) => setSyncBranch(e.target.value)}
+                    placeholder="main"
+                    className="ef-input w-full rounded-lg px-3 py-1.5 text-xs font-mono"
+                  />
+                </div>
               </div>
             </div>
           </section>
 
-          <hr className="border-[var(--border)]" />
-
-          {/* Optional Vision API */}
-          <section className="space-y-2.5">
+          {/* Group 4: Optional Vision API */}
+          <section className="pt-1 border-t border-[var(--border)]">
             <button
               type="button"
               onClick={() => setShowVision((v) => !v)}
-              className="flex items-center gap-2 text-xs font-semibold text-[var(--fg-muted)] hover:text-[var(--fg)] cursor-pointer"
+              className="w-full py-2 flex items-center justify-between text-xs font-medium text-[var(--fg-muted)] hover:text-[var(--fg)] cursor-pointer bg-transparent border-0 transition-colors"
             >
-              <ImageIcon size={15} aria-hidden="true" />
-              可选：配置网页端直接识图还原接口（Vision API，留空也可由 Antigravity 发图还原）
-              <span>{showVision ? '▲' : '▼'}</span>
+              <span>可选：网页端识图还原接口（Vision API）</span>
+              {showVision ? <CaretUp size={13} /> : <CaretDown size={13} />}
             </button>
 
             {showVision && (
-              <div className="p-3.5 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)] space-y-3">
-                <p className="text-[11px] text-[var(--fg-muted)] m-0">
-                  DeepSeek 官方文本模型暂不支持直接传图片。如果你希望在网页内直接上传试卷拍照并一键自动 OCR 还原，可在此填入支持 Vision 的 OpenAI 兼容端点（例如 Gemini OpenAI 兼容地址或 Qwen-VL）。
+              <div className="mt-2 p-4 rounded-xl bg-[var(--surface-subtle)]/55 border border-[var(--border)] space-y-3">
+                <p className="text-[11px] text-[var(--fg-muted)] m-0 leading-relaxed">
+                  如需在网页端直接上传试卷照片并一键 OCR 还原，可填入支持 Vision 的 OpenAI 兼容端点（如 Gemini 或 Qwen-VL）。
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                   <input
@@ -483,13 +482,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </section>
         </div>
 
-        <div className="px-6 py-4 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-3 bg-[var(--surface-subtle)]">
+        {/* Footer */}
+        <div className="px-6 py-3.5 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-3 bg-[var(--surface-subtle)]/70">
           <span className="text-xs text-[var(--fg-muted)]">{saveMsg}</span>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-lg text-sm font-medium border border-[var(--border-strong)] hover:bg-[var(--surface-hover)] cursor-pointer"
+              className="ef-btn-ghost px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium cursor-pointer"
             >
               关闭
             </button>
@@ -497,9 +497,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               type="button"
               onClick={handleSave}
               disabled={saving}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white cursor-pointer disabled:opacity-50"
+              className="ef-btn-primary inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium cursor-pointer disabled:opacity-50"
             >
-              {saving && <SpinnerGap size={15} className="animate-spin" aria-hidden="true" />}
+              {saving && <SpinnerGap size={14} className="animate-spin" aria-hidden="true" />}
               保存配置
             </button>
           </div>

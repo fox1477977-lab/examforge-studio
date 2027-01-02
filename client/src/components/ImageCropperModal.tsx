@@ -109,20 +109,28 @@ export const ImageCropperModal: React.FC<ImageCropperModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-xs">
-      <div className="ef-card w-full max-w-4xl rounded-2xl overflow-hidden flex flex-col max-h-[90vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="从原卷照片裁剪配图"
+        className="ef-card w-full max-w-4xl rounded-2xl overflow-hidden flex flex-col max-h-[90vh]"
+      >
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-[var(--border)]">
-          <div className="flex items-center gap-2 font-semibold text-sm">
-            <Crop size={18} className="text-[var(--primary)]" aria-hidden="true" />
-            从原卷照片裁剪配图（拖动框选目标图形，不框选则保留整张图）
+          <div className="flex items-center gap-2 text-sm">
+            <Crop size={16} className="text-[var(--fg-muted)]" aria-hidden="true" />
+            <span className="font-editorial font-semibold text-[var(--fg)]">裁剪原题配图</span>
+            <span className="text-xs text-[var(--fg-subtle)] hidden sm:inline">
+              · 拖动框选目标图形，不框选则保留整张图
+            </span>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="关闭"
-            className="p-1.5 rounded-lg text-[var(--fg-muted)] hover:bg-[var(--surface-hover)] cursor-pointer"
+            className="w-8 h-8 inline-flex items-center justify-center rounded-lg text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--surface-subtle)] cursor-pointer transition-colors"
           >
-            <X size={18} />
+            <X size={16} />
           </button>
         </div>
 
@@ -143,7 +151,7 @@ export const ImageCropperModal: React.FC<ImageCropperModalProps> = ({
             />
             {rect && rect.w > 4 && rect.h > 4 && (
               <div
-                className="absolute border-2 border-[var(--primary)] bg-[var(--primary)]/15 pointer-events-none"
+                className="absolute border-2 border-[var(--fg)] bg-[var(--fg)]/10 pointer-events-none"
                 style={{
                   left: rect.x,
                   top: rect.y,
@@ -156,19 +164,19 @@ export const ImageCropperModal: React.FC<ImageCropperModalProps> = ({
           {error && <p className="mt-3 text-xs text-[var(--danger)]">{error}</p>}
         </div>
 
-        <div className="px-5 py-3.5 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-3">
+        <div className="px-5 py-3.5 border-t border-[var(--border)] bg-[var(--surface-subtle)]/70 flex flex-wrap items-center justify-between gap-3">
           <input
             type="text"
             value={caption}
             onChange={(e) => setCaption(e.target.value)}
             placeholder="图片说明（如：图 1 函数曲线示意图）"
-            className="ef-input flex-1 min-w-[200px] px-3 py-1.5 rounded-lg text-sm"
+            className="ef-input flex-1 min-w-[200px] px-3 py-1.5 rounded-lg text-xs sm:text-sm"
           />
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="px-3.5 py-2 rounded-lg text-sm font-medium border border-[var(--border-strong)] hover:bg-[var(--surface-hover)] cursor-pointer"
+              className="ef-btn-ghost px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium cursor-pointer"
             >
               取消
             </button>
@@ -176,12 +184,12 @@ export const ImageCropperModal: React.FC<ImageCropperModalProps> = ({
               type="button"
               onClick={handleConfirm}
               disabled={saving}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white cursor-pointer disabled:opacity-50"
+              className="ef-btn-primary inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium cursor-pointer disabled:opacity-50"
             >
               {saving ? (
-                <SpinnerGap size={16} className="animate-spin" aria-hidden="true" />
+                <SpinnerGap size={14} className="animate-spin" aria-hidden="true" />
               ) : (
-                <Check size={16} weight="bold" aria-hidden="true" />
+                <Check size={14} weight="bold" aria-hidden="true" />
               )}
               保存并插入题干
             </button>
