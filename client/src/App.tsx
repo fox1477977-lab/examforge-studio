@@ -105,22 +105,24 @@ export function App() {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <TopNav
-        activeTab={view.kind === 'tab' ? view.tab : 'library'}
-        inExam={view.kind === 'exam' || view.kind === 'report'}
-        mistakeCount={unmasteredMistakes}
-        dark={dark}
-        config={config}
-        compiler={compiler}
-        updateStatus={updateStatus}
-        onOpenUpdate={() => setUpdateOpen(true)}
-        onNavigate={(tab) => {
-          setView({ kind: 'tab', tab });
-          void refreshAll();
-        }}
-        onToggleTheme={() => setDark((d) => !d)}
-        onOpenSettings={() => setSettingsOpen(true)}
-      />
+      {view.kind !== 'exam' && (
+        <TopNav
+          activeTab={view.kind === 'tab' ? view.tab : 'library'}
+          inExam={view.kind === 'report'}
+          mistakeCount={unmasteredMistakes}
+          dark={dark}
+          config={config}
+          compiler={compiler}
+          updateStatus={updateStatus}
+          onOpenUpdate={() => setUpdateOpen(true)}
+          onNavigate={(tab) => {
+            setView({ kind: 'tab', tab });
+            void refreshAll();
+          }}
+          onToggleTheme={() => setDark((d) => !d)}
+          onOpenSettings={() => setSettingsOpen(true)}
+        />
+      )}
 
       <main className="flex-1">
         {view.kind === 'tab' && view.tab === 'library' && (
@@ -166,6 +168,7 @@ export function App() {
             attempt={view.attempt}
             exam={view.exam}
             dark={dark}
+            onToggleTheme={() => setDark((d) => !d)}
             onExit={() => {
               setView({ kind: 'tab', tab: 'library' });
               void refreshAll();

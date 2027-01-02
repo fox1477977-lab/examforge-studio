@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Exam,
   Scan,
@@ -6,11 +6,7 @@ import {
   GearSix,
   Sun,
   Moon,
-  Cpu,
-  Sparkle,
-  CloudCheck,
-  CloudArrowDown,
-  CloudSlash,
+  ArrowUpRight,
 } from '@phosphor-icons/react';
 import type { CompilerInfo, PublicConfig } from '../types';
 import type { UpdateStatus } from '../updateTypes';
@@ -44,38 +40,79 @@ export const TopNav: React.FC<TopNavProps> = ({
   onToggleTheme,
   onOpenSettings,
 }) => {
+  const [docked, setDocked] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setDocked(window.scrollY > 18);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   const navItems: { id: NavTab; label: string; icon: React.ReactNode; badge?: number }[] = [
-    { id: 'library', label: '试卷库', icon: <Exam size={17} aria-hidden="true" /> },
-    { id: 'restore', label: '原题还原', icon: <Scan size={17} aria-hidden="true" /> },
+    { id: 'library', label: '试卷库', icon: <Exam size={15} aria-hidden="true" /> },
+    { id: 'restore', label: '原题还原', icon: <Scan size={15} aria-hidden="true" /> },
     {
       id: 'mistakes',
       label: '错题本',
-      icon: <Notebook size={17} aria-hidden="true" />,
+      icon: <Notebook size={15} aria-hidden="true" />,
       badge: mistakeCount,
     },
   ];
 
+  const hasUpdate = Boolean(updateStatus?.ok && updateStatus.hasUpdate);
+  const updateFailed = Boolean(updateStatus && !updateStatus.ok);
+  const compilerReady = Boolean(compiler?.available);
+
+  const statusTooltip = [
+    updateStatus?.ok
+      ? hasUpdate
+        ? `发现新版本 v${updateStatus.latestVersion}`
+        : `程序 v${updateStatus.currentVersion} 已最新`
+      : '点击查看程序更新状态',
+    compiler
+      ? compilerReady
+        ? `C 编译器就绪 (${compiler.name})`
+        : '未检测到本地 C 编译器'
+      : '正在检测 C 编译器',
+  ].join(' · ');
+
   return (
-    <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--surface)]/92 backdrop-blur-md">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-15 flex items-center justify-between gap-3">
+    <header
+      className={`sticky top-0 z-30 transition-all duration-200 ${
+        docked ? 'pt-2.5 px-4 sm:px-6 pointer-events-none' : ''
+      }`}
+    >
+      <div
+        style={docked ? { boxShadow: 'var(--dock-shadow)' } : undefined}
+        className={`pointer-events-auto mx-auto flex items-center justify-between gap-4 transition-all duration-200 backdrop-blur-xl ${
+          docked
+            ? 'max-w-5xl h-13 px-4 sm:px-5 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)]/90'
+            : 'max-w-6xl h-15 px-5 sm:px-8 border-b border-[var(--border)] bg-[var(--bg)]/88'
+        }`}
+      >
         {/* Brand */}
         <button
           type="button"
           onClick={() => onNavigate('library')}
-          className="flex items-center gap-2.5 text-left cursor-pointer group"
+          className="flex items-center gap-2.5 text-left cursor-pointer group shrink-0"
         >
-          <div className="w-8 h-8 rounded-lg bg-[var(--primary)] text-white flex items-center justify-center font-mono font-bold text-sm shadow-xs">
-            EF
-          </div>
-          <div>
-            <div className="text-sm font-bold tracking-tight leading-tight">ExamForge Studio</div>
-            <div className="text-[11px] text-[var(--fg-subtle)] leading-tight hidden sm:block">
-              数学 &amp; C 语言原题交互考场
-            </div>
+          <img
+            src="/ef-mark.svg"
+            alt="EF"
+            className="w-7 h-7 rounded-[7px] transition-transform duration-150 group-hover:scale-[1.03]"
+          />
+          <div className="flex items-baseline gap-2">
+            <span className="font-editorial text-[16px] font-semibold text-[var(--fg)] leading-none">
+              ExamForge
+            </span>
+            <span className="hidden lg:inline font-mono text-[10px] tracking-[0.14em] uppercase text-[var(--fg-subtle)]">
+              Studio
+            </span>
           </div>
         </button>
 
-        {/* Nav Tabs */}
+        {/* Center Minimal Tabs */}
         <nav aria-label="主导航" className="flex items-center gap-1">
           {navItems.map((item) => {
             const active = !inExam && activeTab === item.id;
@@ -84,16 +121,16 @@ export const TopNav: React.FC<TopNavProps> = ({
                 key={item.id}
                 type="button"
                 onClick={() => onNavigate(item.id)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium cursor-pointer transition-colors ${
+                className={`relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] cursor-pointer transition-colors whitespace-nowrap ${
                   active
-                    ? 'bg-[var(--primary-soft)] text-[var(--primary)]'
-                    : 'text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--surface-hover)]'
+                    ? 'bg-[var(--surface-subtle)] text-[var(--fg)] font-semibold'
+                    : 'text-[var(--fg-muted)] font-medium hover:text-[var(--fg)] hover:bg-[var(--surface-subtle)]/60'
                 }`}
               >
-                {item.icon}
+                <span className={active ? 'opacity-90' : 'opacity-60'}>{item.icon}</span>
                 <span>{item.label}</span>
                 {item.badge !== undefined && item.badge > 0 && (
-                  <span className="ml-0.5 px-1.5 py-0.2 rounded-full text-[11px] font-mono bg-[var(--danger-soft)] text-[var(--danger)] font-semibold">
+                  <span className="ml-0.5 text-[11px] font-mono tabular-nums text-[var(--fg-subtle)]">
                     {item.badge}
                   </span>
                 )}
@@ -102,88 +139,81 @@ export const TopNav: React.FC<TopNavProps> = ({
           })}
         </nav>
 
-        {/* Status Pills & Controls */}
-        <div className="flex items-center gap-2">
-          <div
-            className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono border border-[var(--border)] bg-[var(--surface-subtle)] whitespace-nowrap shrink-0"
-            title={compiler?.version || '本地 C 语言编译器状态'}
-          >
-            <Cpu
-              size={13}
-              className={
-                !compiler
-                  ? 'text-[var(--fg-subtle)]'
-                  : compiler.available
-                    ? 'text-[var(--accent-run)]'
-                    : 'text-[var(--danger)]'
-              }
-              aria-hidden="true"
-            />
-            <span className="text-[var(--fg-muted)]">
-              {!compiler ? '检测 C 编译器...' : compiler.available ? 'C 编译器就绪' : '无 C 编译器'}
-            </span>
-          </div>
-
+        {/* Quiet Right Controls */}
+        <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
             onClick={onOpenUpdate}
-            className={`hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
-              updateStatus?.ok && updateStatus.hasUpdate
-                ? 'border-[var(--primary)]/40 bg-[var(--primary-soft)] text-[var(--primary)]'
-                : updateStatus && !updateStatus.ok
-                  ? 'border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--fg-subtle)]'
-                  : 'border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--fg-muted)]'
+            title={statusTooltip}
+            className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono tabular-nums border cursor-pointer transition-colors whitespace-nowrap ${
+              hasUpdate
+                ? 'border-[var(--border-strong)] bg-[var(--surface)] text-[var(--fg)]'
+                : 'border-transparent hover:border-[var(--border)] hover:bg-[var(--surface-subtle)] text-[var(--fg-subtle)] hover:text-[var(--fg-muted)]'
             }`}
-            title="查看程序版本与 GitHub 更新同步状态"
           >
-            {updateStatus?.ok && updateStatus.hasUpdate ? (
-              <CloudArrowDown size={13} weight="fill" aria-hidden="true" />
-            ) : updateStatus && !updateStatus.ok ? (
-              <CloudSlash size={13} aria-hidden="true" />
-            ) : (
-              <CloudCheck size={13} aria-hidden="true" />
-            )}
-            <span className="font-mono">
+            <span
+              className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                hasUpdate
+                  ? 'bg-[var(--seal-dot)]'
+                  : updateFailed
+                    ? 'bg-[var(--warning)]'
+                    : compilerReady
+                      ? 'bg-[var(--accent-run)]'
+                      : 'bg-[var(--fg-subtle)]'
+              }`}
+              aria-hidden="true"
+            />
+            <span>
               {!updateStatus
-                ? '检查更新...'
-                : updateStatus.ok && updateStatus.hasUpdate
-                  ? `新版本 v${updateStatus.latestVersion}`
-                  : updateStatus.ok
-                    ? `v${updateStatus.currentVersion} 已最新`
-                    : `v${updateStatus.currentVersion} 检查失败`}
+                ? 'v—'
+                : hasUpdate
+                  ? `更新 v${updateStatus.latestVersion}`
+                  : `v${updateStatus.currentVersion}`}
             </span>
+            {hasUpdate && <ArrowUpRight size={11} aria-hidden="true" />}
           </button>
 
-          <button
-            type="button"
-            onClick={onOpenSettings}
-            className={`hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
-              config?.hasApiKey
-                ? 'border-[var(--accent-run)]/30 bg-[var(--accent-run-soft)] text-[var(--accent-run)]'
-                : 'border-[var(--warning)]/40 bg-[var(--warning-soft)] text-[var(--warning)]'
-            }`}
-            title="点击配置 DeepSeek API Key"
-          >
-            <Sparkle size={13} weight="fill" aria-hidden="true" />
-            <span>{config?.hasApiKey ? `DeepSeek · ${config.model}` : '配置 DeepSeek API'}</span>
-          </button>
+          {config && !config.hasApiKey && (
+            <button
+              type="button"
+              onClick={onOpenSettings}
+              className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border border-[var(--border)] bg-[var(--surface)] text-[var(--fg-muted)] hover:text-[var(--fg)] hover:border-[var(--border-strong)] cursor-pointer transition-colors whitespace-nowrap"
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--warning)]" aria-hidden="true" />
+              配置 AI
+            </button>
+          )}
+
+          <div className="w-px h-4 bg-[var(--border)] mx-0.5 hidden sm:block" aria-hidden="true" />
 
           <button
             type="button"
             onClick={onToggleTheme}
-            aria-label={dark ? '切换到浅色模式' : '切换到深色模式'}
-            className="p-2 rounded-lg text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--surface-hover)] cursor-pointer transition-colors"
+            aria-label={dark ? '切换到纸墨浅色模式' : '切换到幽墨深色模式'}
+            title={dark ? '切换到纸墨浅色模式' : '切换到幽墨深色模式'}
+            className="w-8 h-8 inline-flex items-center justify-center rounded-lg text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--surface-subtle)] cursor-pointer transition-colors"
           >
-            {dark ? <Sun size={18} /> : <Moon size={18} />}
+            {dark ? <Sun size={16} /> : <Moon size={16} />}
           </button>
 
           <button
             type="button"
             onClick={onOpenSettings}
             aria-label="打开设置"
-            className="p-2 rounded-lg text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--surface-hover)] cursor-pointer transition-colors"
+            title={
+              config?.hasApiKey
+                ? `设置 · AI 已就绪 (${config.model})`
+                : '设置 · 点击配置 AI 接口'
+            }
+            className="relative w-8 h-8 inline-flex items-center justify-center rounded-lg text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--surface-subtle)] cursor-pointer transition-colors"
           >
-            <GearSix size={18} />
+            <GearSix size={16} />
+            {config?.hasApiKey && (
+              <span
+                className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[var(--accent-run)]"
+                aria-hidden="true"
+              />
+            )}
           </button>
         </div>
       </div>
