@@ -14,6 +14,8 @@ import {
   CheckCircle,
   Eye,
   X,
+  Sun,
+  Moon,
 } from '@phosphor-icons/react';
 import { api } from '../api';
 import { CEditor } from '../components/CEditor';
@@ -24,6 +26,7 @@ interface ExamRoomPageProps {
   attempt: Attempt;
   exam: Exam;
   dark: boolean;
+  onToggleTheme?: () => void;
   onExit: () => void;
   onSubmitted: (gradedAttempt: Attempt, fullExam: Exam) => void;
 }
@@ -34,7 +37,7 @@ const MATH_SNIPPETS: { label: string; tex: string }[] = [
   { label: '定积分', tex: '$\\int_{a}^{b} f(x)\\,dx$' },
   { label: '极限', tex: '$\\lim_{x \\to 0}$' },
   { label: '求和', tex: '$\\sum_{k=1}^{n}$' },
-  { label: '导数', tex: '$f\'(x)$' },
+  { label: '导数', tex: "$f'(x)$" },
   { label: '推出', tex: '$\\implies$' },
   { label: '≤', tex: '$\\le$' },
   { label: '≥', tex: '$\\ge$' },
@@ -64,6 +67,7 @@ export const ExamRoomPage: React.FC<ExamRoomPageProps> = ({
   attempt,
   exam,
   dark,
+  onToggleTheme,
   onExit,
   onSubmitted,
 }) => {
@@ -97,7 +101,7 @@ export const ExamRoomPage: React.FC<ExamRoomPageProps> = ({
     return () => window.clearInterval(id);
   }, [paused, submitting]);
 
-  // Auto-save draft every 12 seconds and on unmount
+  // Auto-save draft every 15 seconds
   const saveDraftNow = useCallback(async () => {
     if (submitting) return;
     setSavingDraft(true);
@@ -146,6 +150,9 @@ export const ExamRoomPage: React.FC<ExamRoomPageProps> = ({
     () => questions.filter((q) => !isQuestionAnswered(q, answers[q.id])),
     [questions, answers]
   );
+
+  const progressPct =
+    questions.length > 0 ? Math.round((answeredCount / questions.length) * 100) : 0;
 
   const updateAnswer = (qId: string, value: string) => {
     setAnswers((prev) => ({ ...prev, [qId]: value }));
@@ -206,10 +213,10 @@ export const ExamRoomPage: React.FC<ExamRoomPageProps> = ({
 
   const timerTone =
     remainingSec <= 60
-      ? 'bg-[var(--danger-soft)] text-[var(--danger)] border-[var(--danger)]/40'
+      ? 'bg-[var(--danger-soft)] text-[var(--danger)] border-[var(--danger)]/35'
       : remainingSec <= 300
-        ? 'bg-[var(--warning-soft)] text-[var(--warning)] border-[var(--warning)]/40'
-        : 'bg-[var(--surface-subtle)] text-[var(--fg)] border-[var(--border)]';
+        ? 'bg-[var(--warning-soft)] text-[var(--warning)] border-[var(--warning)]/35'
+        : 'bg-[var(--surface)] text-[var(--fg)] border-[var(--border)]';
 
   const typeLabel = (q: Question) => {
     switch (q.type) {
@@ -228,12 +235,12 @@ export const ExamRoomPage: React.FC<ExamRoomPageProps> = ({
 
   if (!currentQ) {
     return (
-      <div className="max-w-4xl mx-auto p-8 text-center">
-        <p className="text-sm text-[var(--fg-muted)]">试卷没有题目。</p>
+      <div className="max-w-4xl mx-auto p-12 text-center space-y-4">
+        <p className="text-sm text-[var(--fg-muted)] m-0">试卷没有题目。</p>
         <button
           type="button"
           onClick={onExit}
-          className="mt-4 px-4 py-2 rounded-lg bg-[var(--primary)] text-white text-sm cursor-pointer"
+          className="ef-btn-primary px-4 py-2 rounded-lg text-sm font-medium cursor-pointer"
         >
           返回试卷库
         </button>
@@ -244,10 +251,11 @@ export const ExamRoomPage: React.FC<ExamRoomPageProps> = ({
   const isFlagged = flagged.includes(currentQ.id);
 
   return (
-    <div className="min-h-[calc(100vh-60px)] flex flex-col">
-      {/* Sticky Exam Status Strip */}
-      <div className="sticky top-[60px] z-20 border-b border-[var(--border)] bg-[var(--surface)]/95 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+    <div className="min-h-screen flex flex-col bg-[var(--bg)]">
+      {/* Zero-Distraction Focus Top Bar + 2px Hairline Progress */}
+      <header className="sticky top-0 z-30 bg-[var(--bg)]/92 backdrop-blur-xl border-b border-[var(--border)]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+          {/* Left: Exit + Title */}
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -255,37 +263,50 @@ export const ExamRoomPage: React.FC<ExamRoomPageProps> = ({
                 await saveDraftNow();
                 onExit();
               }}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border-strong)] hover:bg-[var(--surface-hover)] cursor-pointer shrink-0"
+              className="ef-btn-ghost inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer shrink-0"
             >
-              <CaretLeft size={14} aria-hidden="true" />
+              <CaretLeft size={13} aria-hidden="true" />
               暂存退出
             </button>
+
+            <div className="w-px h-4 bg-[var(--border)] hidden sm:block shrink-0" aria-hidden="true" />
+
             <div className="min-w-0">
-              <div className="text-sm font-bold truncate">{exam.title}</div>
-              <div className="flex items-center gap-2 text-[11px] text-[var(--fg-subtle)]">
-                <span className="inline-flex items-center gap-1 text-[var(--primary)]">
-                  <LockSimple size={12} aria-hidden="true" />
-                  防剧透考试模式（答案与采分点已锁定）
+              <div className="font-editorial text-[14px] sm:text-[15px] font-semibold text-[var(--fg)] truncate leading-snug">
+                {exam.title}
+              </div>
+              <div className="flex items-center gap-2 text-[11px] text-[var(--fg-subtle)] leading-none mt-0.5">
+                <span className="inline-flex items-center gap-1">
+                  <LockSimple size={11} aria-hidden="true" />
+                  专注防剧透模式
                 </span>
-                {lastSavedAt && <span className="hidden sm:inline">· 草稿保存于 {lastSavedAt}</span>}
+                <span className="hidden md:inline font-mono tabular-nums">
+                  · 已答 {answeredCount}/{questions.length}
+                </span>
+                {lastSavedAt && (
+                  <span className="hidden lg:inline font-mono tabular-nums">
+                    · 草稿 {lastSavedAt}
+                  </span>
+                )}
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          {/* Right: Clock + Draft + Theme + Submit */}
+          <div className="flex items-center gap-2 shrink-0">
             <div
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border font-mono text-sm font-bold ${timerTone}`}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border font-mono tabular-nums text-xs sm:text-[13px] font-semibold ${timerTone}`}
             >
-              <Timer size={16} aria-hidden="true" />
+              <Timer size={14} aria-hidden="true" />
               <span>{formatClock(remainingSec)}</span>
               <button
                 type="button"
                 onClick={() => setPaused((p) => !p)}
                 aria-label={paused ? '继续计时' : '暂停计时'}
-                className="ml-1 p-0.5 rounded hover:bg-black/10 cursor-pointer"
                 title={paused ? '继续计时' : '暂停计时'}
+                className="ml-0.5 p-0.5 rounded hover:bg-[var(--surface-hover)] cursor-pointer text-[var(--fg-muted)] hover:text-[var(--fg)]"
               >
-                {paused ? <Play size={13} weight="fill" /> : <Pause size={13} weight="fill" />}
+                {paused ? <Play size={11} weight="fill" /> : <Pause size={11} weight="fill" />}
               </button>
             </div>
 
@@ -293,56 +314,87 @@ export const ExamRoomPage: React.FC<ExamRoomPageProps> = ({
               type="button"
               onClick={() => void saveDraftNow()}
               disabled={savingDraft}
-              className="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-medium border border-[var(--border-strong)] hover:bg-[var(--surface-hover)] cursor-pointer"
+              className="ef-btn-ghost hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer disabled:opacity-50"
             >
-              <FloppyDisk size={14} aria-hidden="true" />
+              <FloppyDisk size={13} aria-hidden="true" />
               {savingDraft ? '保存中...' : '存草稿'}
             </button>
+
+            {onToggleTheme && (
+              <button
+                type="button"
+                onClick={onToggleTheme}
+                aria-label={dark ? '切换到纸墨浅色模式' : '切换到幽墨深色模式'}
+                title={dark ? '切换到纸墨浅色模式' : '切换到幽墨深色模式'}
+                className="w-8 h-8 hidden sm:inline-flex items-center justify-center rounded-lg text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--surface-subtle)] cursor-pointer transition-colors"
+              >
+                {dark ? <Sun size={15} /> : <Moon size={15} />}
+              </button>
+            )}
 
             <button
               type="button"
               onClick={() => setShowConfirm(true)}
               disabled={submitting}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white cursor-pointer transition-colors"
+              className="ef-btn-primary inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-[13px] font-medium cursor-pointer disabled:opacity-50"
             >
-              <PaperPlaneTilt size={15} weight="fill" aria-hidden="true" />
-              交卷并批改
+              <PaperPlaneTilt size={13} weight="fill" aria-hidden="true" />
+              交卷
             </button>
           </div>
         </div>
-      </div>
+
+        {/* 2px Hairline Progress Bar */}
+        <div
+          className="h-[2px] w-full bg-transparent overflow-hidden"
+          role="progressbar"
+          aria-valuenow={progressPct}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label="作答进度"
+        >
+          <div
+            className="h-full bg-[var(--fg)] transition-all duration-300"
+            style={{ width: `${progressPct}%` }}
+          />
+        </div>
+      </header>
 
       {submitError && (
         <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 pt-4">
-          <div className="p-3.5 rounded-xl bg-[var(--danger-soft)] border border-[var(--danger)]/30 text-sm text-[var(--danger)] flex items-center justify-between gap-3">
+          <div className="px-4 py-3 rounded-xl bg-[var(--danger-soft)] border border-[var(--danger)]/25 text-xs text-[var(--danger)] flex items-center justify-between gap-3">
             <span>{submitError}</span>
             <button
               type="button"
               onClick={() => setSubmitError('')}
-              className="p-1 cursor-pointer"
+              className="p-0.5 cursor-pointer"
               aria-label="关闭提示"
             >
-              <X size={15} />
+              <X size={14} />
             </button>
           </div>
         </div>
       )}
 
-      {/* Main Split Workspace */}
-      <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 py-5 flex-1 grid grid-cols-1 lg:grid-cols-[1fr_290px] gap-5 items-start">
-        {/* Question Canvas */}
-        <section className="ef-card rounded-2xl p-5 sm:p-6 space-y-5 min-w-0">
-          {/* Question Header */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-[var(--border)]">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[var(--primary)] text-white font-mono font-bold text-sm">
-                {currentQ.number}
+      {/* Main Split Focus Workspace */}
+      <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 py-6 flex-1 grid grid-cols-1 lg:grid-cols-[1fr_272px] gap-6 items-start ef-enter">
+        {/* Archival Paper Question Canvas */}
+        <section className="ef-card rounded-2xl p-6 sm:p-8 space-y-6 min-w-0">
+          {/* Question Hairline Header */}
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[var(--border)]">
+            <div className="flex flex-wrap items-center gap-2.5 text-xs">
+              <span className="font-editorial tabular-nums text-xl font-semibold text-[var(--fg)] leading-none">
+                第 {currentQ.number} 题
               </span>
-              <span className="text-xs font-medium text-[var(--fg-muted)]">{currentQ.section}</span>
-              <span className="px-2 py-0.5 rounded-md text-xs font-semibold bg-[var(--primary-soft)] text-[var(--primary)]">
-                {typeLabel(currentQ)}
-              </span>
-              <span className="px-2 py-0.5 rounded-md text-xs font-mono bg-[var(--surface-subtle)] border border-[var(--border)] text-[var(--fg)]">
+              <span className="text-[var(--fg-subtle)]">·</span>
+              {currentQ.section && (
+                <>
+                  <span className="text-[var(--fg-muted)]">{currentQ.section}</span>
+                  <span className="text-[var(--fg-subtle)]">·</span>
+                </>
+              )}
+              <span className="text-[var(--fg-muted)] font-medium">{typeLabel(currentQ)}</span>
+              <span className="px-2 py-0.5 rounded-md font-mono tabular-nums text-[11px] bg-[var(--surface-subtle)] border border-[var(--border)] text-[var(--fg)]">
                 {currentQ.points} 分
               </span>
             </div>
@@ -350,19 +402,19 @@ export const ExamRoomPage: React.FC<ExamRoomPageProps> = ({
             <button
               type="button"
               onClick={() => toggleFlag(currentQ.id)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border cursor-pointer transition-colors ${
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border cursor-pointer transition-colors ${
                 isFlagged
-                  ? 'border-[var(--warning)] bg-[var(--warning-soft)] text-[var(--warning)]'
-                  : 'border-[var(--border-strong)] text-[var(--fg-muted)] hover:bg-[var(--surface-hover)]'
+                  ? 'border-[var(--warning)]/45 bg-[var(--warning-soft)] text-[var(--warning)]'
+                  : 'border-[var(--border)] text-[var(--fg-muted)] hover:text-[var(--fg)] hover:border-[var(--border-strong)] bg-[var(--surface)]'
               }`}
             >
-              <Flag size={14} weight={isFlagged ? 'fill' : 'regular'} aria-hidden="true" />
+              <Flag size={13} weight={isFlagged ? 'fill' : 'regular'} aria-hidden="true" />
               {isFlagged ? '已标记不确定' : '标记不确定'}
             </button>
           </div>
 
-          {/* Stem */}
-          <div className="space-y-4">
+          {/* Stem (Comfortable Reading Line-Length) */}
+          <div className="space-y-4 max-w-3xl">
             <MathText content={currentQ.stem} />
 
             {currentQ.images && currentQ.images.length > 0 && (
@@ -375,7 +427,7 @@ export const ExamRoomPage: React.FC<ExamRoomPageProps> = ({
                     <button
                       type="button"
                       onClick={() => setZoomImage(img.url)}
-                      className="block cursor-zoom-in"
+                      className="block cursor-zoom-in bg-transparent border-0 p-0"
                       title="点击放大查看原图"
                     >
                       <img
@@ -398,7 +450,7 @@ export const ExamRoomPage: React.FC<ExamRoomPageProps> = ({
           {/* Answer Input Area */}
           <div className="pt-2 space-y-3">
             {currentQ.type === 'single_choice' && (
-              <div className="space-y-2.5">
+              <div className="space-y-2.5 max-w-3xl">
                 {currentQ.options.map((opt) => {
                   const selected = String(answers[currentQ.id] || '').toUpperCase() === opt.key;
                   return (
@@ -406,17 +458,17 @@ export const ExamRoomPage: React.FC<ExamRoomPageProps> = ({
                       key={opt.key}
                       type="button"
                       onClick={() => updateAnswer(currentQ.id, opt.key)}
-                      className={`w-full text-left p-3.5 rounded-xl border flex items-start gap-3 cursor-pointer transition-colors ${
+                      className={`w-full text-left px-4 py-3.5 rounded-xl border flex items-start gap-3 cursor-pointer transition-colors ${
                         selected
-                          ? 'border-[var(--primary)] bg-[var(--primary-soft)]'
-                          : 'border-[var(--border)] bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)]'
+                          ? 'border-[var(--fg)] bg-[var(--surface-subtle)]'
+                          : 'border-[var(--border)] bg-[var(--surface)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-subtle)]/50'
                       }`}
                     >
                       <span
-                        className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-mono font-bold shrink-0 mt-0.5 ${
+                        className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-mono font-semibold shrink-0 mt-0.5 transition-colors ${
                           selected
-                            ? 'bg-[var(--primary)] text-white'
-                            : 'bg-[var(--surface)] border border-[var(--border-strong)] text-[var(--fg-muted)]'
+                            ? 'bg-[var(--accent-btn-bg)] text-[var(--accent-btn-fg)]'
+                            : 'bg-[var(--surface-subtle)] border border-[var(--border-strong)] text-[var(--fg-muted)]'
                         }`}
                       >
                         {opt.key}
@@ -429,8 +481,8 @@ export const ExamRoomPage: React.FC<ExamRoomPageProps> = ({
             )}
 
             {currentQ.type === 'multi_choice' && (
-              <div className="space-y-2.5">
-                <p className="text-xs text-[var(--fg-muted)] m-0">
+              <div className="space-y-2.5 max-w-3xl">
+                <p className="text-xs text-[var(--fg-subtle)] m-0">
                   多项选择题（可多选，少选得一半分，错选不得分）
                 </p>
                 {currentQ.options.map((opt) => {
@@ -442,17 +494,17 @@ export const ExamRoomPage: React.FC<ExamRoomPageProps> = ({
                       key={opt.key}
                       type="button"
                       onClick={() => toggleMultiOption(currentQ.id, opt.key)}
-                      className={`w-full text-left p-3.5 rounded-xl border flex items-start gap-3 cursor-pointer transition-colors ${
+                      className={`w-full text-left px-4 py-3.5 rounded-xl border flex items-start gap-3 cursor-pointer transition-colors ${
                         selected
-                          ? 'border-[var(--primary)] bg-[var(--primary-soft)]'
-                          : 'border-[var(--border)] bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)]'
+                          ? 'border-[var(--fg)] bg-[var(--surface-subtle)]'
+                          : 'border-[var(--border)] bg-[var(--surface)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-subtle)]/50'
                       }`}
                     >
                       <span
-                        className={`w-6 h-6 rounded-md flex items-center justify-center text-xs font-mono font-bold shrink-0 mt-0.5 ${
+                        className={`w-6 h-6 rounded-md flex items-center justify-center text-xs font-mono font-semibold shrink-0 mt-0.5 transition-colors ${
                           selected
-                            ? 'bg-[var(--primary)] text-white'
-                            : 'bg-[var(--surface)] border border-[var(--border-strong)] text-[var(--fg-muted)]'
+                            ? 'bg-[var(--accent-btn-bg)] text-[var(--accent-btn-fg)]'
+                            : 'bg-[var(--surface-subtle)] border border-[var(--border-strong)] text-[var(--fg-muted)]'
                         }`}
                       >
                         {opt.key}
@@ -465,8 +517,8 @@ export const ExamRoomPage: React.FC<ExamRoomPageProps> = ({
             )}
 
             {currentQ.type === 'fill_blank' && (
-              <div className="space-y-2.5">
-                <label className="block text-xs font-semibold text-[var(--fg-muted)]">
+              <div className="space-y-2.5 max-w-3xl">
+                <label className="block text-xs font-medium text-[var(--fg-muted)]">
                   你的填空答案（支持纯文本或 LaTeX 表达，如 -1/e 或 -\frac&#123;1&#125;&#123;e&#125;）
                 </label>
                 <input
@@ -477,7 +529,7 @@ export const ExamRoomPage: React.FC<ExamRoomPageProps> = ({
                   className="ef-input w-full rounded-xl px-4 py-3 text-sm font-mono"
                 />
                 {answers[currentQ.id]?.includes('$') || answers[currentQ.id]?.includes('\\') ? (
-                  <div className="p-3 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)]">
+                  <div className="p-3.5 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)]">
                     <div className="text-[11px] text-[var(--fg-subtle)] mb-1">公式预览</div>
                     <MathText
                       content={
@@ -492,8 +544,8 @@ export const ExamRoomPage: React.FC<ExamRoomPageProps> = ({
             )}
 
             {currentQ.type === 'math_subjective' && currentQ.subject === 'c' && (
-              <div className="space-y-2.5">
-                <label className="block text-xs font-semibold text-[var(--fg-muted)]">
+              <div className="space-y-2.5 max-w-3xl">
+                <label className="block text-xs font-medium text-[var(--fg-muted)]">
                   请写出你的解答（程序输出、代码填空或原理解析，交卷后由 DeepSeek 按采分点批改）
                 </label>
                 <textarea
@@ -509,27 +561,27 @@ export const ExamRoomPage: React.FC<ExamRoomPageProps> = ({
             {currentQ.type === 'math_subjective' && currentQ.subject !== 'c' && (
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-[var(--fg-muted)]">
-                    请写出完整推导/证明过程（支持 Markdown 与 LaTeX 公式，交卷后 DeepSeek 按步骤给采分点分）
+                  <span className="text-xs font-medium text-[var(--fg-muted)]">
+                    写出完整推导或证明过程（支持 Markdown 与 LaTeX 公式，交卷后按采分点批改）
                   </span>
                   <button
                     type="button"
                     onClick={() => setShowMathPreview((v) => !v)}
-                    className="inline-flex items-center gap-1 text-xs text-[var(--primary)] hover:underline cursor-pointer"
+                    className="inline-flex items-center gap-1 text-xs text-[var(--fg-muted)] hover:text-[var(--fg)] underline underline-offset-4 cursor-pointer bg-transparent border-0 p-0"
                   >
-                    <Eye size={14} aria-hidden="true" />
+                    <Eye size={13} aria-hidden="true" />
                     {showMathPreview ? '隐藏公式预览' : '显示公式预览'}
                   </button>
                 </div>
 
-                {/* Quick LaTeX Symbol Bar */}
+                {/* Quiet LaTeX Symbol Bar */}
                 <div className="flex flex-wrap gap-1.5 p-2 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)]">
                   {MATH_SNIPPETS.map((sn) => (
                     <button
                       key={sn.label}
                       type="button"
                       onClick={() => insertSnippet(sn.tex)}
-                      className="px-2 py-1 rounded-md text-xs font-mono bg-[var(--surface)] border border-[var(--border)] hover:border-[var(--primary)] hover:text-[var(--primary)] cursor-pointer transition-colors"
+                      className="px-2 py-1 rounded-md text-xs font-mono bg-[var(--surface)] border border-[var(--border)] text-[var(--fg-muted)] hover:border-[var(--border-strong)] hover:text-[var(--fg)] cursor-pointer transition-colors"
                       title={`插入 ${sn.tex}`}
                     >
                       {sn.label}
@@ -547,11 +599,11 @@ export const ExamRoomPage: React.FC<ExamRoomPageProps> = ({
                     value={answers[currentQ.id] || ''}
                     onChange={(e) => updateAnswer(currentQ.id, e.target.value)}
                     rows={11}
-                    placeholder="解：\n1. ...\n可直接使用 $...$ 写行内公式，$$...$$ 写独立公式..."
+                    placeholder={'解：\n1. ...\n可直接使用 $...$ 写行内公式，$$...$$ 写独立公式...'}
                     className="ef-input w-full rounded-xl p-3.5 text-sm font-mono resize-y leading-relaxed"
                   />
                   {showMathPreview && (
-                    <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-3.5 min-h-[250px] overflow-auto">
+                    <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)]/70 p-4 min-h-[250px] overflow-auto">
                       <div className="text-[11px] font-medium text-[var(--fg-subtle)] mb-2 pb-1.5 border-b border-[var(--border)]">
                         实时公式渲染预览
                       </div>
@@ -582,38 +634,39 @@ export const ExamRoomPage: React.FC<ExamRoomPageProps> = ({
             )}
           </div>
 
-          {/* Bottom Prev / Next Bar */}
-          <div className="pt-4 border-t border-[var(--border)] flex items-center justify-between">
+          {/* Bottom Prev / Next Hairline Bar */}
+          <div className="pt-5 border-t border-[var(--border)] flex items-center justify-between gap-3">
             <button
               type="button"
               onClick={() => setCurrentIdx((i) => Math.max(0, i - 1))}
               disabled={currentIdx === 0}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium border border-[var(--border-strong)] hover:bg-[var(--surface-hover)] cursor-pointer disabled:opacity-40"
+              className="ef-btn-ghost inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium cursor-pointer disabled:opacity-40"
             >
-              <CaretLeft size={16} aria-hidden="true" />
+              <CaretLeft size={15} aria-hidden="true" />
               上一题
             </button>
 
-            <span className="text-xs font-mono text-[var(--fg-subtle)]">
-              第 {currentIdx + 1} / {questions.length} 题（Alt + ←/→ 切题）
+            <span className="text-xs font-mono tabular-nums text-[var(--fg-subtle)]">
+              {currentIdx + 1} / {questions.length}
+              <span className="hidden sm:inline"> · Alt + ←/→ 切题</span>
             </span>
 
             {currentIdx < questions.length - 1 ? (
               <button
                 type="button"
                 onClick={() => setCurrentIdx((i) => Math.min(questions.length - 1, i + 1))}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white cursor-pointer"
+                className="ef-btn-primary inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs sm:text-sm font-medium cursor-pointer"
               >
                 下一题
-                <CaretRight size={16} aria-hidden="true" />
+                <CaretRight size={15} aria-hidden="true" />
               </button>
             ) : (
               <button
                 type="button"
                 onClick={() => setShowConfirm(true)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold bg-[var(--accent-run)] hover:bg-[var(--accent-run-hover)] text-white cursor-pointer"
+                className="ef-btn-primary inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs sm:text-sm font-medium cursor-pointer"
               >
-                <PaperPlaneTilt size={15} weight="fill" aria-hidden="true" />
+                <PaperPlaneTilt size={14} weight="fill" aria-hidden="true" />
                 完成并交卷
               </button>
             )}
@@ -621,40 +674,33 @@ export const ExamRoomPage: React.FC<ExamRoomPageProps> = ({
         </section>
 
         {/* Right Sticky Answer Sheet (答题卡) */}
-        <aside className="ef-card rounded-2xl p-4 lg:sticky lg:top-[132px] space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-bold m-0">答题卡</h2>
-            <span className="text-xs font-mono text-[var(--fg-muted)]">
-              {answeredCount} / {questions.length} 已答
+        <aside className="ef-card rounded-2xl p-4 sm:p-5 lg:sticky lg:top-[76px] space-y-4">
+          <div className="flex items-baseline justify-between pb-2.5 border-b border-[var(--border)]">
+            <h2 className="font-editorial text-[15px] font-semibold m-0 text-[var(--fg)]">
+              答题卡
+            </h2>
+            <span className="text-xs font-mono tabular-nums text-[var(--fg-subtle)]">
+              {answeredCount} / {questions.length}
             </span>
           </div>
 
-          <div className="w-full h-2 rounded-full bg-[var(--surface-subtle)] overflow-hidden border border-[var(--border)]">
-            <div
-              className="h-full bg-[var(--primary)] transition-all duration-300"
-              style={{
-                width: `${questions.length > 0 ? Math.round((answeredCount / questions.length) * 100) : 0}%`,
-              }}
-            />
-          </div>
-
-          {/* Filter Pills */}
-          <div className="flex items-center gap-1 text-[11px]">
+          {/* Quiet Filter Row */}
+          <div className="inline-flex w-full p-0.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] text-[11px]">
             {(
               [
-                { id: 'all', label: `全部 (${questions.length})` },
-                { id: 'unanswered', label: `未答 (${unansweredQuestions.length})` },
-                { id: 'flagged', label: `标记 (${flagged.length})` },
+                { id: 'all', label: `全部 ${questions.length}` },
+                { id: 'unanswered', label: `未答 ${unansweredQuestions.length}` },
+                { id: 'flagged', label: `标记 ${flagged.length}` },
               ] as const
             ).map((f) => (
               <button
                 key={f.id}
                 type="button"
                 onClick={() => setSheetFilter(f.id)}
-                className={`px-2 py-1 rounded-md font-medium cursor-pointer transition-colors ${
+                className={`flex-1 py-1 rounded-md font-medium tabular-nums cursor-pointer transition-colors ${
                   sheetFilter === f.id
-                    ? 'bg-[var(--primary-soft)] text-[var(--primary)]'
-                    : 'text-[var(--fg-muted)] hover:bg-[var(--surface-hover)]'
+                    ? 'bg-[var(--surface)] text-[var(--fg)] shadow-xs'
+                    : 'text-[var(--fg-muted)] hover:text-[var(--fg)]'
                 }`}
               >
                 {f.label}
@@ -676,19 +722,19 @@ export const ExamRoomPage: React.FC<ExamRoomPageProps> = ({
                   key={q.id}
                   type="button"
                   onClick={() => setCurrentIdx(idx)}
-                  className={`relative h-10 rounded-xl font-mono text-xs font-semibold border cursor-pointer transition-all ${
+                  className={`relative h-9 rounded-lg font-mono tabular-nums text-xs font-semibold border cursor-pointer transition-all ${
                     active
-                      ? 'border-[var(--primary)] ring-2 ring-[var(--primary)]/30 bg-[var(--primary)] text-white'
+                      ? 'border-transparent bg-[var(--accent-btn-bg)] text-[var(--accent-btn-fg)]'
                       : answered
-                        ? 'border-[var(--accent-run)]/40 bg-[var(--accent-run-soft)] text-[var(--accent-run)]'
-                        : 'border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--fg-muted)] hover:border-[var(--border-strong)]'
+                        ? 'border-[var(--accent-run)]/35 bg-[var(--accent-run-soft)] text-[var(--accent-run)]'
+                        : 'border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--fg-muted)] hover:border-[var(--border-strong)] hover:text-[var(--fg)]'
                   }`}
                   title={`第 ${q.number} 题（${q.points}分）`}
                 >
                   {q.number}
                   {isFl && (
                     <span
-                      className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-[var(--warning)] border-2 border-[var(--surface)]"
+                      className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[var(--warning)] border-2 border-[var(--surface)]"
                       aria-label="已标记不确定"
                     />
                   )}
@@ -697,18 +743,18 @@ export const ExamRoomPage: React.FC<ExamRoomPageProps> = ({
             })}
           </div>
 
-          {/* Legend */}
-          <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-[var(--fg-subtle)] pt-1 border-t border-[var(--border)]">
+          {/* Quiet Legend */}
+          <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-[var(--fg-subtle)] pt-2 border-t border-[var(--border)]">
             <span className="inline-flex items-center gap-1">
-              <span className="w-2.5 h-2.5 rounded-sm bg-[var(--accent-run-soft)] border border-[var(--accent-run)]/50" />
-              已作答
+              <span className="w-2 h-2 rounded-xs bg-[var(--accent-run)]" />
+              已答
             </span>
             <span className="inline-flex items-center gap-1">
-              <span className="w-2.5 h-2.5 rounded-sm bg-[var(--surface-subtle)] border border-[var(--border)]" />
-              未作答
+              <span className="w-2 h-2 rounded-xs bg-[var(--surface-subtle)] border border-[var(--border-strong)]" />
+              未答
             </span>
             <span className="inline-flex items-center gap-1">
-              <span className="w-2.5 h-2.5 rounded-full bg-[var(--warning)]" />
+              <span className="w-2 h-2 rounded-full bg-[var(--warning)]" />
               不确定
             </span>
           </div>
@@ -716,9 +762,9 @@ export const ExamRoomPage: React.FC<ExamRoomPageProps> = ({
           <button
             type="button"
             onClick={() => setShowConfirm(true)}
-            className="w-full py-2.5 rounded-xl text-xs font-semibold bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white cursor-pointer transition-colors"
+            className="ef-btn-primary w-full py-2 rounded-lg text-xs font-medium cursor-pointer"
           >
-            提前交卷并评分
+            交卷并自动批改
           </button>
         </aside>
       </div>
@@ -726,7 +772,7 @@ export const ExamRoomPage: React.FC<ExamRoomPageProps> = ({
       {/* Image Zoom Lightbox */}
       {zoomImage && (
         <div
-          className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4 cursor-zoom-out"
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4 cursor-zoom-out"
           onClick={() => setZoomImage(null)}
         >
           <img
@@ -739,25 +785,32 @@ export const ExamRoomPage: React.FC<ExamRoomPageProps> = ({
 
       {/* Submit Confirmation Modal */}
       {showConfirm && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 backdrop-blur-xs">
-          <div className="ef-card w-full max-w-md rounded-2xl p-6 space-y-4">
+        <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="确认交卷"
+            className="ef-card w-full max-w-md rounded-2xl p-6 space-y-4"
+          >
             <div className="flex items-start gap-3">
               {unansweredQuestions.length > 0 ? (
-                <WarningCircle size={24} weight="fill" className="text-[var(--warning)] shrink-0" />
+                <WarningCircle size={22} weight="fill" className="text-[var(--warning)] shrink-0 mt-0.5" />
               ) : (
-                <CheckCircle size={24} weight="fill" className="text-[var(--accent-run)] shrink-0" />
+                <CheckCircle size={22} weight="fill" className="text-[var(--accent-run)] shrink-0 mt-0.5" />
               )}
               <div>
-                <h3 className="text-base font-bold m-0">确认交卷并开始自动批改？</h3>
-                <p className="text-xs text-[var(--fg-muted)] mt-1 mb-0">
+                <h3 className="font-editorial text-base font-semibold m-0 text-[var(--fg)]">
+                  确认交卷并开始自动批改？
+                </h3>
+                <p className="text-xs text-[var(--fg-muted)] mt-1 mb-0 leading-relaxed">
                   交卷后将运行全部 C 语言隐藏测试点，并调用 DeepSeek 按预置采分点 Rubric 逐题打分与生成解析。
                 </p>
               </div>
             </div>
 
             <div className="p-3.5 rounded-xl bg-[var(--surface-subtle)] border border-[var(--border)] text-xs space-y-1.5">
-              <div>
-                已作答：<strong>{answeredCount}</strong> / {questions.length} 题
+              <div className="font-mono tabular-nums">
+                已作答：<strong className="text-[var(--fg)]">{answeredCount}</strong> / {questions.length} 题
               </div>
               {unansweredQuestions.length > 0 && (
                 <div className="text-[var(--warning)]">
@@ -766,7 +819,7 @@ export const ExamRoomPage: React.FC<ExamRoomPageProps> = ({
               )}
               {flagged.length > 0 && (
                 <div className="text-[var(--warning)]">
-                  标记不确定题号：
+                  标记不确定：
                   {questions
                     .filter((q) => flagged.includes(q.id))
                     .map((q) => `第${q.number}题`)
@@ -779,14 +832,14 @@ export const ExamRoomPage: React.FC<ExamRoomPageProps> = ({
               <button
                 type="button"
                 onClick={() => setShowConfirm(false)}
-                className="px-4 py-2 rounded-xl text-sm font-medium border border-[var(--border-strong)] hover:bg-[var(--surface-hover)] cursor-pointer"
+                className="ef-btn-ghost px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium cursor-pointer"
               >
                 继续检查
               </button>
               <button
                 type="button"
                 onClick={handleSubmit}
-                className="px-4 py-2 rounded-xl text-sm font-semibold bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white cursor-pointer"
+                className="ef-btn-primary px-4 py-2 rounded-lg text-xs sm:text-sm font-medium cursor-pointer"
               >
                 确认交卷
               </button>
@@ -797,11 +850,13 @@ export const ExamRoomPage: React.FC<ExamRoomPageProps> = ({
 
       {/* Grading Overlay */}
       {submitting && (
-        <div className="fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="ef-card max-w-md w-full rounded-2xl p-6 text-center space-y-3">
-            <SpinnerGap size={36} className="animate-spin text-[var(--primary)] mx-auto" />
-            <h3 className="text-base font-bold m-0">正在评阅试卷...</h3>
-            <p className="text-xs text-[var(--fg-muted)] m-0">
+            <SpinnerGap size={32} className="animate-spin text-[var(--fg)] mx-auto" />
+            <h3 className="font-editorial text-base font-semibold m-0 text-[var(--fg)]">
+              正在评阅试卷...
+            </h3>
+            <p className="text-xs text-[var(--fg-muted)] m-0 leading-relaxed">
               正在执行本地 C 语言隐藏测试用例评测，并调用 DeepSeek 依据采分点 Rubric 逐题打分与生成考后诊断，请稍候。
             </p>
           </div>
